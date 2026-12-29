@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FundRaster: Fundsachen fotografieren, nummerieren, aushängen</title>
+<meta name="description" content="Macht aus Fotos von Fundsachen einen nummerierten Aushang für Schule, Kita und Verein. Ohne Anmeldung und ohne Hochladen.">
+<style>:root{--ink:#14213d;--soft:#4d5a73;--paper:#fff;--ground:#e9eef5;--field:#fff;--line:#b9c4d6;--tag:#ffd21f;--act:#1d4ed8;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf7;--soft:#a9b5cb;--paper:#1a2336;--ground:#101728;--field:#101728;--line:#42506b;--act:#8fb0ff;--on:#101728;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}header,main{max-width:1040px;margin:auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 20px;padding-block:18px}header p{margin:0;color:var(--soft)}.brand{font-size:20px}.brand i{font-style:normal;color:#14213d;background:var(--tag);border-radius:4px 10px 10px 4px;padding:3px 10px 3px 8px;margin-right:6px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:26px 0 12px;max-width:17em;text-wrap:balance}h2{font-size:21px;margin:0 0 10px}.lead{font-size:18px;color:var(--soft);max-width:38em;margin:0 0 22px}
+.add{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.btn{display:inline-block;background:var(--act);color:var(--on);border:2px solid var(--act);border-radius:6px;padding:10px 18px;font:600 16px/1.3 system-ui,"Segoe UI",sans-serif;cursor:pointer}.btn.ghost{background:none;color:var(--act)}.link{background:none;border:0;padding:6px 0;font:inherit;color:var(--act);text-decoration:underline;cursor:pointer}label input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.btn:focus-within,.link:focus-within,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f08c00;outline-offset:2px}#note{min-height:1.5em;margin:10px 0;font-weight:600}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 30px}.photos button{position:relative;border:0;padding:0;background:var(--paper);border-radius:6px;overflow:hidden;cursor:pointer;aspect-ratio:1;font:inherit}.photos img{width:100%;height:100%;object-fit:cover;display:block}.photos span{position:absolute;left:0;bottom:0;background:var(--tag);color:#14213d;font-weight:700;padding:2px 10px;border-radius:0 8px 0 0}.photos .gone img{opacity:.3}
+form{background:var(--paper);border-radius:8px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-bottom:34px}form h2,form fieldset{grid-column:1/-1}form label{display:block;font-weight:600}form input:not([type=checkbox]),form select{display:block;width:100%;font:inherit;font-weight:400;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:9px 10px;margin-top:4px}form small{font-weight:400;color:var(--soft)}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:600;padding:0}#langs{display:flex;flex-wrap:wrap;gap:6px 20px}#langs label{font-weight:400}#langs input{width:18px;height:18px;vertical-align:-3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.bar h2{margin:0 auto 0 0}#check{margin:0 0 14px;color:var(--soft);max-width:44em}#pages.old{opacity:.4}#pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}#pages img{width:100%;max-width:560px;display:block;box-shadow:0 1px 8px #14213d33;background:#fff}.keep{margin:34px 0}.keep p{max-width:40em;color:var(--soft);margin:0 0 12px}.keep .btn{margin:0 8px 8px 0}.facts{margin:44px 0 60px;max-width:42em}.facts ul{padding-left:20px;color:var(--soft)}.facts li{margin-bottom:6px}
+dialog{border:0;border-radius:10px;padding:16px;max-width:min(96vw,860px);width:860px;color:var(--ink);background:var(--paper)}dialog::backdrop{background:#0b1220b3}.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button:not(.btn){border:2px solid var(--line);background:none;border-radius:6px;padding:8px 14px;font:inherit;color:inherit;cursor:pointer}.tools button[aria-pressed=true]:not(.btn){background:var(--tag);border-color:var(--tag);color:#14213d;font-weight:600}.tools .btn{margin-left:auto}#hint{margin:10px 0;color:var(--soft)}#stage{text-align:center}#pic{max-width:100%;max-height:58vh;touch-action:none;cursor:crosshair;border-radius:4px}
+.item{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.item b{background:var(--tag);color:#14213d;border-radius:4px 10px 10px 4px;padding:2px 12px 2px 8px}.item input[type=text]{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:5px;padding:7px 9px;width:100%;min-width:0}.item input[type=checkbox]{width:18px;height:18px;vertical-align:-3px}.item .who{grid-column:2/-1}
+#paper{display:none}
+@media(max-width:640px){form{grid-template-columns:minmax(0,1fr);padding:16px}.item{grid-template-columns:auto 1fr auto}.item b{grid-row:1}.item input[type=text]{grid-column:2/-1}.item label{grid-column:2}}
+@page{size:A4;margin:0}@media print{body{background:#fff}header,main,dialog{display:none!important}#paper{display:block}#paper p{margin:30mm;font-size:14pt;color:#000}#paper img{display:block;width:210mm;height:296.8mm;break-after:page}#paper img:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<header><b class="brand"><i>A7</i> FundRaster</b><p>FundRaster lädt keine Bilder hoch</p></header>
+<main>
+  <section id="start"><h1>Aus einem Haufen Fundsachen wird ein Aushang mit Nummern</h1>
+    <p class="lead">Legen Sie alles aus, machen Sie ein Foto und tippen Sie jedes Stück an. Eltern antworten mit „A7“ statt mit „die blaue Jacke links, glaube ich“.</p></section>
+  <div class="add"><label class="btn">Fotos hinzufügen<input type="file" id="files" accept="image/*" multiple></label><button class="link" id="demo" type="button">Mit Beispielbildern ausprobieren</button><label class="link">Gespeicherten Stand öffnen<input type="file" id="open" accept=".json,application/json"></label></div>
+  <p id="note" role="status"></p>
+  <section id="work" hidden>
+    <div class="photos" id="photos"></div>
+    <form id="form"><h2>Was auf dem Aushang steht</h2>
+      <label>Überschrift<input name="title" maxlength="60"></label><label>Schule, Kita oder Verein<input name="from" maxlength="80"></label>
+      <label>Wo und wann abholen<input name="place" maxlength="120" placeholder="Hausmeister, Raum 003, 7:30 bis 14 Uhr"></label><label>Wie melden<input name="contact" maxlength="120" placeholder="Nummer an das Sekretariat"></label>
+      <label>Abholen bis<input name="until" type="date"></label><label>Was danach passiert<input name="after" maxlength="120" placeholder="Der Rest wird gespendet"></label>
+      <label>Buchstabe vor der Nummer<select name="letter"></select><small>Beim nächsten Aushang einen anderen nehmen, dann gibt es keine Verwechslung.</small></label>
+      <fieldset><legend>Hinweis zusätzlich auf</legend><div id="langs"></div></fieldset></form>
+    <section id="poster"><div class="bar"><h2>Aushang</h2><button class="btn" id="print" type="button">Drucken oder PDF</button><button class="btn ghost" id="images" type="button">Als Bilder speichern</button><button class="btn ghost" id="text" type="button">Begleittext kopieren</button></div><p id="check"></p><div id="pages"></div></section>
+    <section class="keep"><h2>Wenn etwas abgeholt wird</h2><p>Bild oben antippen und bei der Nummer „Abgeholt“ ankreuzen. Speichern Sie den Stand als Datei, sonst ist er nach dem Schließen weg.</p>
+      <button class="btn ghost" id="save" type="button">Stand speichern</button><button class="btn ghost" id="list" type="button">Abhol-Liste (CSV)</button><button class="btn ghost" id="clean" type="button">Abgeholtes aufräumen</button></section>
+  </section>
+  <section class="facts"><h2>Gut zu wissen</h2><ul>
+    <li>Vor dem Aushängen Namen auf Etiketten und Gesichter abdecken. Dafür gibt es beim Bearbeiten „Abdecken“. Die Stelle wird im Bild wirklich überschrieben.</li>
+    <li>Ortsangaben und andere versteckte Daten der Fotos werden beim Laden entfernt.</li>
+    <li>Schlüssel, Geld, Handys und Ausweise besser nicht zeigen, sondern nachfragen, wie das Stück aussieht.</li>
+    <li>Wie lange Fundsachen aufgehoben werden müssen, prüft dieses Werkzeug nicht.</li>
+    <li>Die Hinweise in anderen Sprachen sind noch nicht von Muttersprachlern geprüft.</li></ul></section>
+</main>
+<dialog id="edit" aria-label="Foto bearbeiten"><div class="tools"><button type="button" data-mode="mark" aria-pressed="true">Nummer setzen</button><button type="button" data-mode="cover" aria-pressed="false">Abdecken</button><button type="button" id="undo" hidden>Letzte Abdeckung zurück</button><button type="button" id="done" class="btn">Fertig</button></div>
+  <p id="hint"></p><div id="stage"><canvas id="pic"></canvas></div>
+  <div id="items"></div><button type="button" class="link" id="drop">Dieses Foto löschen</button></dialog>
+<div id="paper"></div>
+<script type="module">
+// FundRaster engine: numbers, page layout, texts and files. No DOM, no network.
+const LANGS = {
+  de: { name: 'Deutsch', ask: 'Gehört etwas davon Ihnen oder Ihrem Kind? Bitte nennen Sie uns die Nummer.', until: 'Abholen bis' },
+  en: { name: 'Englisch', ask: 'Is any of this yours or your child’s? Please tell us the number.', until: 'Collect by' },
+  tr: { name: 'Türkisch', ask: 'Bunlardan biri size veya çocuğunuza mı ait? Lütfen bize numarasını söyleyin.', until: 'Son teslim alma tarihi' },
+  uk: { name: 'Ukrainisch', ask: 'Щось із цього належить вам або вашій дитині? Будь ласка, назвіть нам номер.', until: 'Забрати до' },
+  ar: { name: 'Arabisch', ask: 'هل يخصّك أو يخصّ طفلك شيء من هذا؟ أخبرنا بالرقم من فضلك.', until: 'آخر موعد للاستلام', rtl: true },
+};
+const blank = () => ({ app: 'FundRaster', v: 1, letter: 'A', next: 1, title: 'Fundsachen', from: '', place: '', until: '', contact: '', after: '', langs: ['en', 'tr', 'uk', 'ar'], photos: [] });
+const label = (s, item) => s.letter + item.n;
+const date = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('.') : '';
+const all = s => s.photos.flatMap(p => p.items);
+const MAX = 99999, MAX_PHOTOS = 300;
+const give1 = s => { if (s.next > MAX) throw Error('Alle Nummern sind vergeben. Bitte einen neuen Aushang beginnen.'); return s.next++; };
+/** A new photo is one item until somebody taps on it. Numbers are given once and never again. */
+function addPhoto(s, photo) { const p = { ...photo, items: [{ n: give1(s), x: null, y: null, note: '', got: false, who: '' }] }; s.photos.push(p); return p; }
+function addMark(s, p, x, y) {
+  const whole = p.items.find(i => i.x === null), at = { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
+  if (whole) return Object.assign(whole, at);
+  const i = { n: give1(s), ...at, note: '', got: false, who: '' }; p.items.push(i); return i;
+}
+function removeItem(s, p, item) { p.items = p.items.filter(i => i !== item); if (!p.items.length) s.photos = s.photos.filter(q => q !== p); }
+/** Photos that still belong on the poster: at least one thing on them has not been collected. */
+const open = s => s.photos.filter(p => p.items.some(i => !i.got));
+const single = p => p.items.length === 1 && p.items[0].x === null;
+
+/** Places the photos on pages, sizes in pixels. Single things in a grid, photos with marks over the full width. */
+function layout(s, { W, H, m, head, slim, foot, gap = 24 }) {
+  const list = open(s), ones = list.filter(single).length, cols = ones <= 4 ? 2 : ones <= 30 ? 3 : 4, cw = W - 2 * m, cell = (cw - (cols - 1) * gap) / cols, pages = [], bottom = H - foot;
+  let y = 0, col = 0, row = 0, page = null;
+  const fresh = () => { page = []; y = pages.length ? slim : head; col = 0; row = 0; pages.push(page); }, end = () => { if (col) { y += row + gap; col = 0; row = 0; } };
+  for (const p of list) {
+    if (single(p)) {
+      const pic = Math.round(cell * .8); if (!page) fresh(); if (!col && y + pic + 46 > bottom) fresh();
+      page.push({ p, x: m + col * (cell + gap), y, w: cell, h: pic, single: true }); row = Math.max(row, pic + (p.items[0].note ? 46 : 0)); if (++col === cols) end();
+    } else {
+      end(); const notes = p.items.some(i => i.note && !i.got) ? 84 : 0, fit = top => { const h = Math.min(top, cw * p.h / p.w); return [h * p.w / p.h, h]; }; if (!page) fresh();
+      let [w, h] = fit(H * .56); const room = bottom - y - notes; if (h > room) { if (!page.length && room >= 420) [w, h] = fit(room); else fresh(); }
+      page.push({ p, x: m + (cw - w) / 2, y, w, h, single: false }); y += h + notes + gap;
+    }
+  }
+  if (!pages.length) fresh(); return pages;
+}
+
+/** The text that goes with the picture into a parents' group or a newsletter. */
+function message(s) {
+  const n = all(s).filter(i => !i.got).length, facts = [s.contact && `Melden: ${s.contact}`, s.place && `Abholen: ${s.place}`, date(s.until) && `Bis: ${date(s.until)}`, s.after && `Danach: ${s.after}`].filter(Boolean);
+  return [`${s.title || 'Fundsachen'}${s.from ? ' – ' + s.from : ''}: ${n} ${n === 1 ? 'Fundstück wartet' : 'Fundstücke warten'}.`, ...['de', ...s.langs].map(l => LANGS[l].ask), ...(facts.length ? ['', ...facts] : [])].join('\n');
+}
+const cell = v => { let t = String(v ?? ''); if (/^\s*[=+\-@]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+const csv = s => '\ufeff' + [['Nummer', 'Beschreibung', 'Abgeholt', 'Von'], ...all(s).sort((a, b) => a.n - b.n).map(i => [label(s, i), i.note, i.got ? 'ja' : 'nein', i.who])].map(r => r.map(cell).join(';')).join('\r\n');
+
+/** Reads a saved file. Everything is checked, because the file can come from anywhere. */
+function load(text) {
+  const no = t => { throw Error(t); }; let j; try { j = JSON.parse(text); } catch { no('Das ist keine FundRaster-Datei.'); }
+  if (j?.app !== 'FundRaster' || j.v !== 1 || !Array.isArray(j.photos)) no('Das ist keine FundRaster-Datei.'); if (j.photos.length > MAX_PHOTOS) no(`Die Datei enthält mehr als ${MAX_PHOTOS} Bilder.`);
+  const s = blank(), str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = v => typeof v === 'number' && v >= 0 && v <= 1 ? v : null, used = new Set();
+  for (const [k, n] of [['title', 60], ['from', 80], ['place', 120], ['contact', 120], ['after', 120]]) s[k] = str(j[k], n);
+  s.until = date(str(j.until, 10)) ? j.until : ''; s.letter = /^[A-Z]$/.test(j.letter) ? j.letter : 'A'; s.langs = Array.isArray(j.langs) ? Object.keys(LANGS).filter(l => l !== 'de' && j.langs.includes(l)) : [];
+  for (const p of j.photos) {
+    if (typeof p?.src !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src) || !(p.w > 0 && p.h > 0) || !Array.isArray(p.items)) no('Ein Bild in der Datei ist beschädigt.');
+    const items = p.items.map(i => {
+      if (!Number.isInteger(i?.n) || i.n < 1 || i.n > MAX || used.has(i.n)) no('Eine Nummer in der Datei ist doppelt oder ungültig.');
+      used.add(i.n); const x = num(i.x), y = num(i.y), whole = x === null || y === null; return { n: i.n, x: whole ? null : x, y: whole ? null : y, note: str(i.note, 80), got: i.got === true, who: i.got === true ? str(i.who, 80) : '' };
+    });
+    if (!items.length || items.length > 1 && items.some(i => i.x === null)) no('Ein Bild in der Datei ist beschädigt.');
+    s.photos.push({ src: p.src, w: p.w, h: p.h, items });
+  }
+  s.next = Math.min(MAX + 1, [...used].reduce((a, n) => Math.max(a, n + 1), Number.isInteger(j.next) ? Math.max(1, j.next) : 1)); return s;
+}
+/** Takes out photos on which everything is collected, and all names. On a group photo a collected thing stays
+ *  visible, so its number has to stay too, crossed out: without it the thing would look as if it were still there. */
+function clean(s) { s.photos = open(s); for (const i of all(s)) i.who = ''; return s; }
+
+/** The small colour profile that browsers put into every JPEG they write. */
+const icc = (b, i, n, m) => m === 0xe2 && n < 1000 && String.fromCharCode(...b.slice(i + 4, i + 15)) === 'ICC_PROFILE';
+/** Size of a JPEG that holds nothing but the picture. null: other data in it (place, camera, thumbnail, appended bytes) or broken. */
+function plainJpeg(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return null; let i = 2, size = null;
+  while (i + 1 < b.length) {
+    if (b[i] !== 0xff) return null; const m = b[i + 1]; if (m === 0xd9) return i + 2 === b.length ? size : null;
+    const n = b[i + 2] * 256 + b[i + 3]; if (!(n >= 2) || i + 2 + n > b.length || m === 0xfe || m > 0xe0 && m <= 0xef && !icc(b, i, n, m) || m === 0xe0 && n !== 16) return null;
+    if (m >= 0xc0 && m <= 0xc2) size = { h: b[i + 5] * 256 + b[i + 6], w: b[i + 7] * 256 + b[i + 8] };
+    i += 2 + n; if (m === 0xda) while (i + 1 < b.length && !(b[i] === 0xff && b[i + 1] !== 0 && !(b[i + 1] >= 0xd0 && b[i + 1] <= 0xd7))) i++;
+  }
+  return null;
+}
+const $ = q => document.querySelector(q), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k.filter(x => x != null)); return e; };
+let S = blank(), dirty = false, busy = false, cur = null, curImg = null, mode = 'mark', covers = [], drag = null, moving = null, drawn = 0, sheets = [];
+const imgs = new Map(), note = t => { $('#note').textContent = t; };
+/** After every change: what was drawn before must not be printed or saved any more. */
+function touch() { dirty = true; stale(); }
+function stale() { drawn++; sheets = []; $('#pages').classList.add('old'); $('#paper').replaceChildren(el('p', { textContent: 'Der Aushang wird noch erstellt. Bitte gleich noch einmal drucken.' })); }
+/** Loading replaces or fills the whole document, so nothing else may change it meanwhile. */
+async function alone(work) { if (busy) return; busy = true; $('.add').inert = $('#work').inert = true; try { await work(); } catch (e) { note(e.message || 'Das hat nicht geklappt.'); } finally { busy = false; $('.add').inert = $('#work').inert = false; } }
+const picture = src => { if (!imgs.has(src)) imgs.set(src, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; })); return imgs.get(src); };
+/** Drawing the photo anew removes place, camera and all other hidden data. */
+async function shrink(file) {
+  if (file.size > 60e6) throw Error('zu groß'); const b = await createImageBitmap(file, { imageOrientation: 'from-image' }), long = Math.max(b.width, b.height), f = Math.min(1600 / long, Math.max(1, 600 / long)), w = Math.max(1, Math.round(b.width * f)), h = Math.max(1, Math.round(b.height * f));
+  const c = el('canvas', { width: Math.max(w, Math.ceil(h / 4)), height: Math.max(h, Math.ceil(w / 4)) }), g = c.getContext('2d'); // very long strips get a white border
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, (c.width - w) / 2, (c.height - h) / 2, w, h); b.close(); return { src: c.toDataURL('image/jpeg', .85), w: c.width, h: c.height };
+}
+async function take(files) {
+  let bad = 0; const room = MAX_PHOTOS - S.photos.length, list = [...files].slice(0, room), skipped = files.length - list.length;
+  for (const [i, f] of list.entries()) { note(`Bild ${i + 1} von ${list.length} wird geladen …`); let p; try { p = await shrink(f); } catch { bad++; continue; } addPhoto(S, p); touch(); }
+  note(skipped ? `Mehr als ${MAX_PHOTOS} Bilder passen nicht in einen Aushang. ${skipped} wurden nicht geladen.` : bad ? `${bad} ${bad === 1 ? 'Datei ließ' : 'Dateien ließen'} sich nicht als Bild öffnen. HEIC-Fotos bitte vorher als JPEG speichern.` : 'Bilder geladen. Liegen mehrere Stücke auf einem Bild? Dann antippen und jedem eine Nummer geben.'); show();
+}
+const FIELDS = ['title', 'from', 'place', 'contact', 'until', 'after', 'letter'];
+function show() {
+  $('#work').hidden = S.next < 2; $('#start').hidden = S.next > 1; const kept = new Set(S.photos.map(p => p.src)); for (const k of imgs.keys()) if (!kept.has(k)) imgs.delete(k);
+  $('#photos').replaceChildren(...S.photos.map(p => el('button', { type: 'button', className: p.items.every(i => i.got) ? 'gone' : '', onclick: () => edit(p) }, el('img', { src: p.src, alt: 'Foto bearbeiten:' }), el('span', { textContent: p.items.length > 1 ? `${label(S, p.items[0])} + ${p.items.length - 1}` : label(S, p.items[0]) }))));
+  for (const k of FIELDS) $('#form').elements[k].value = S[k]; document.querySelectorAll('#langs input').forEach(i => { i.checked = S.langs.includes(i.value); }); return poster();
+}
+
+/* the poster: one drawing for screen, print and messenger */
+const W = 1240, H = 1754, M = 70, INK = '#14213d', GREY = '#4d5a73', TAG = '#ffd21f', FONT = 'system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif';
+function wrap(g, text, max) {
+  const out = [], words = []; let line = ''; for (let w of text.split(/\s+/)) { while (w.length > 1 && g.measureText(w).width > max) { let n = w.length; while (n > 1 && g.measureText(w.slice(0, n)).width > max) n--; words.push(w.slice(0, n)); w = w.slice(n); } words.push(w); }
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; } return line ? [...out, line] : out; }
+const cut = (g, t, max) => { if (g.measureText(t).width <= max) return t; while (t && g.measureText(t + '…').width > max) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+/** Draws the head of page 1 or only measures it. Returns where the pictures start. */
+function heading(g, draw, k = 1) {
+  if (draw === false) for (; k > .5; k -= .05) { const h = heading(g, null, k); if (h.y <= 1100) return h; }
+  let y = M; const put = (text, size, weight, color, after, rtl) => {
+    if (!text) return; size *= k; g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color; g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = rtl ? 'right' : 'left';
+    for (const l of wrap(g, text, W - 2 * M)) { y += size * 1.12; if (draw) g.fillText(l, rtl ? W - M : M, y - size * .15); y += size * .14; } y += after; g.direction = 'ltr'; g.textAlign = 'left';
+  };
+  put(S.title || 'Fundsachen', 82, 800, INK, 0); put(S.from, 34, 600, GREY, 14); put(LANGS.de.ask, 36, 700, INK, 8);
+  for (const l of S.langs) put(LANGS[l].ask, 26, 400, INK, 2, LANGS[l].rtl); y += 12;
+  const facts = [['Melden', S.contact], [LANGS.de.until, date(S.until)], ['Wo', S.place], ['Danach', S.after]].filter(f => f[1]);
+  if (facts.length) {
+    const z = 30 * k, u = 40 * k; g.font = `700 ${z}px ${FONT}`; const lines = facts.map(f => wrap(g, f[1], W - 2 * M - 260)), h = lines.reduce((s, l) => s + l.length * u, 0) + 32;
+    if (draw) { g.fillStyle = TAG; g.beginPath(); g.roundRect(M, y, W - 2 * M, h, 10); g.fill(); g.fillStyle = INK; let t = y + 8 + u; facts.forEach(([name], i) => { g.font = `400 ${z}px ${FONT}`; g.fillText(name, M + 24, t); g.font = `700 ${z}px ${FONT}`; for (const l of lines[i]) { g.fillText(l, M + 230, t); t += u; } }); } y += h;
+  }
+  if (date(S.until) && S.langs.length) { y += 10; put(S.langs.filter(l => !LANGS[l].rtl).map(l => `${LANGS[l].until}: ${date(S.until)}`).join('  ·  '), 24, 400, INK, 0); for (const l of S.langs.filter(l => LANGS[l].rtl)) put(`${LANGS[l].until}: \u2066${date(S.until)}\u2069`, 24, 400, INK, 0, true); }
+  return { y: y + 26, k };
+}
+function tag(g, text, x, y, size, gone, center) {
+  g.font = `800 ${size}px ${FONT}`; g.textAlign = 'left'; const w = g.measureText(text).width + size * .8, h = size * 1.35; if (center) { x -= w / 2; y -= h / 2; }
+  g.fillStyle = gone ? '#d8dde6' : TAG; g.strokeStyle = INK; g.lineWidth = Math.max(2, size / 14); g.beginPath(); g.roundRect(x, y, w, h, size * .25); g.fill(); g.stroke(); g.fillStyle = gone ? '#5b6475' : INK; g.fillText(text, x + size * .4, y + size * 1.02);
+  if (gone) { g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + w, y); g.stroke(); }
+}
+const tagSize = (w, h) => Math.max(w, h) / 26;
+/** All numbers of a photo, in the editor and on the poster in the same places. */
+function marks(g, p, x, y, w, h, size = tagSize(w, h)) {
+  for (const it of p.items) if (it.x !== null) { const t = label(S, it); g.font = `800 ${size}px ${FONT}`; const a = g.measureText(t).width / 2 + size * .4 + 2, b = size * .7 + 2; tag(g, t, Math.min(x + w - a, Math.max(x + a, x + it.x * w)), Math.min(y + h - b, Math.max(y + b, y + it.y * h)), size, it.got, true); }
+}
+async function poster() {
+  const run = ++drawn, top = heading(el('canvas').getContext('2d'), false), pages = layout(S, { W, H, m: M, head: top.y, slim: 150, foot: 80 }), out = [], n = all(S).filter(i => !i.got).length;
+  for (const [k, page] of pages.entries()) {
+    const c = el('canvas', { width: W, height: H }), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    if (!k) heading(g, true, top.k); else { g.fillStyle = INK; g.font = `800 40px ${FONT}`; g.fillText(cut(g, [S.title, S.from].filter(Boolean).join(' – '), W - 2 * M), M, 104); }
+    for (const b of page) {
+      const i = await picture(b.p.src); if (run !== drawn) return; const f = Math.min(b.w / b.p.w, b.h / b.p.h), w = b.p.w * f, h = b.p.h * f, x = b.x + (b.w - w) / 2, y = b.y + (b.h - h) / 2, small = () => { g.font = `400 26px ${FONT}`; g.fillStyle = INK; };
+      if (b.single) { g.fillStyle = '#eef1f6'; g.fillRect(b.x, b.y, b.w, b.h); } g.drawImage(i, x, y, w, h);
+      if (b.single) { const it = b.p.items[0]; tag(g, label(S, it), b.x, b.y, 44); small(); g.fillText(cut(g, it.note, b.w), b.x, b.y + b.h + 32); continue; }
+      marks(g, b.p, x, y, w, h);
+      small(); const l = wrap(g, b.p.items.filter(i => i.note && !i.got).map(i => `${label(S, i)} ${i.note}`).join(' · '), W - 2 * M); l.slice(0, 2).forEach((s, j) => g.fillText(j && l.length > 2 ? cut(g, l.slice(1).join(' '), W - 2 * M) : s, M, b.y + b.h + 34 + j * 36));
+    }
+    g.font = `400 22px ${FONT}`; g.fillStyle = GREY; g.fillText(`Stand ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} · ${n} ${n === 1 ? 'Stück' : 'Stücke'}`, M, H - 40); g.textAlign = 'right'; g.fillText(`Seite ${k + 1} von ${pages.length} · erstellt mit FundRaster`, W - M, H - 40);
+    out.push(c.toDataURL('image/jpeg', .88));
+  }
+  if (run !== drawn) return; sheets = out; $('#pages').classList.remove('old'); $('#check').textContent = `${n} ${n === 1 ? 'Stück wartet' : 'Stücke warten'}, ${out.length} ${out.length === 1 ? 'Seite' : 'Seiten'}. Vor dem Aushängen ansehen: Sind Namen auf Etiketten und Gesichter abgedeckt, und hat jedes Stück eine Nummer?`; $('#pages').replaceChildren(...out.map((s, k) => el('img', { src: s, alt: `Aushang, Seite ${k + 1} von ${out.length}` }))); $('#paper').replaceChildren(...out.map(s => el('img', { src: s, alt: '' }))); document.body.dataset.ready = drawn;
+}
+
+/* editing one photo */
+async function edit(p) { if (busy || $('#edit').open) return; finish(); const i = await picture(p.src); if (busy || $('#edit').open || !S.photos.includes(p)) return; cur = p; curImg = i; setMode('mark'); paint(); listItems(); $('#edit').showModal(); }
+/** Writes the covers into the photo at once, before anything else can happen. */
+function finish() {
+  const p = cur, r = drag ? [...covers, drag] : covers; cur = null; covers = []; drag = moving = null; if (!p) return;
+  if (r.length) { const c = el('canvas', { width: p.w, height: p.h }), g = c.getContext('2d'); g.drawImage(curImg, 0, 0, p.w, p.h); g.fillStyle = INK; r.forEach(x => g.fillRect(...box(x))); imgs.delete(p.src); p.src = c.toDataURL('image/jpeg', .88); }
+  curImg = null; stale(); if ($('#edit').open) $('#edit').close(); show();
+}
+function setMode(x) { mode = x; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === x)); $('#hint').textContent = x === 'mark' ? 'Liegt mehr als ein Stück auf dem Bild? Jedes Stück einmal antippen. Nummern lassen sich verschieben.' : 'Über Namen oder Gesichter ziehen. Nach „Fertig“ lässt sich das nicht mehr zurückholen.'; }
+const box = r => [Math.min(r.x0, r.x1), Math.min(r.y0, r.y1), Math.abs(r.x1 - r.x0), Math.abs(r.y1 - r.y0)], spot = e => { const r = $('#pic').getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+function paint() {
+  const p = cur; if (!p) return; const c = $('#pic'), g = c.getContext('2d'); if (c.width !== p.w) c.width = p.w; if (c.height !== p.h) c.height = p.h;
+  g.drawImage(curImg, 0, 0, p.w, p.h); g.fillStyle = INK; for (const r of drag ? [...covers, drag] : covers) g.fillRect(...box(r)); marks(g, p, 0, 0, p.w, p.h); $('#undo').hidden = !covers.length;
+}
+function listItems() {
+  $('#items').replaceChildren(...cur.items.map(it => { const id = label(S, it); return el('div', { className: 'item' }, el('b', { textContent: id }),
+    el('input', { type: 'text', value: it.note, maxLength: 80, placeholder: 'Beschreibung, wenn nötig', ariaLabel: `Beschreibung zu ${id}`, oninput: e => { it.note = e.target.value; touch(); } }),
+    el('label', {}, el('input', { type: 'checkbox', checked: it.got, onchange: e => { it.got = e.target.checked; if (!it.got) it.who = ''; touch(); paint(); listItems(); } }), ' Abgeholt'),
+    cur.items.length > 1 ? el('button', { type: 'button', className: 'link', textContent: 'Löschen', ariaLabel: `${id} löschen`, onclick: () => { if (!confirm(`${id} löschen? Das Stück bleibt auf dem Bild sichtbar, hat dann aber keine Nummer mehr.`)) return; removeItem(S, cur, it); touch(); paint(); listItems(); } }) : null,
+    it.got ? el('input', { type: 'text', className: 'who', value: it.who, maxLength: 80, placeholder: 'Abgeholt von (steht nur in der Liste)', ariaLabel: `${id} abgeholt von`, oninput: e => { it.who = e.target.value; dirty = true; } }) : null); }));
+}
+const pic = $('#pic');
+const hit = s => { const g = pic.getContext('2d'), z = tagSize(cur.w, cur.h); g.font = `800 ${z}px ${FONT}`; return cur.items.find(i => i.x !== null && Math.abs(i.x - s.x) * cur.w < g.measureText(label(S, i)).width + z * .8 && Math.abs(i.y - s.y) * cur.h < z * 1.35); };
+pic.addEventListener('pointerdown', e => {
+  const s = spot(e); pic.setPointerCapture(e.pointerId); if (mode === 'cover') { drag = { x0: s.x * cur.w, y0: s.y * cur.h, x1: s.x * cur.w, y1: s.y * cur.h }; return; }
+  moving = hit(s); if (!moving) try { moving = addMark(S, cur, s.x, s.y); touch(); listItems(); } catch (x) { alert(x.message); } paint();
+});
+pic.addEventListener('pointermove', e => { const s = spot(e); if (moving) { moving.x = Math.min(1, Math.max(0, s.x)); moving.y = Math.min(1, Math.max(0, s.y)); touch(); paint(); } if (!drag) return; drag.x1 = s.x * cur.w; drag.y1 = s.y * cur.h; paint(); });
+pic.addEventListener('pointerup', () => { moving = null; if (!drag) return; const b = box(drag); if (b[2] > 4 && b[3] > 4) { covers.push(drag); touch(); } drag = null; paint(); }); pic.addEventListener('pointercancel', () => { drag = moving = null; paint(); });
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode))); $('#undo').addEventListener('click', () => { covers.pop(); paint(); }); $('#done').addEventListener('click', finish);
+$('#drop').addEventListener('click', () => { if (!confirm('Dieses Foto mit allen seinen Nummern löschen?')) return; S.photos = S.photos.filter(p => p !== cur); touch(); finish(); });
+$('#edit').addEventListener('cancel', e => { e.preventDefault(); finish(); }); $('#edit').addEventListener('close', () => { if (!$('#edit').open) finish(); }); // the event comes late: by then the next photo may be open
+
+/* files */
+const give = (name, data, type) => { const a = el('a', { href: data.startsWith('data:') ? data : URL.createObjectURL(new Blob([data], { type })), download: name }); a.click(); if (a.href.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+const lose = what => !dirty || S.next < 2 || confirm(`Der jetzige Stand ist nicht gespeichert. Trotzdem ${what}?`);
+$('#files').addEventListener('change', async e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) await alone(() => take(f)); });
+$('#open').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || busy || !lose('öffnen')) return; await alone(async () => {
+    if (f.size > 250e6) throw Error('Die Datei ist zu groß.'); note('Stand wird geöffnet …'); const s = load(await f.text());
+    for (const p of s.photos) { // a file from elsewhere: only plain pictures stay as they are, all others are drawn anew
+      try { const b = Uint8Array.from(atob(p.src.split(',')[1]), c => c.charCodeAt(0)), z = plainJpeg(b); if (z && z.w <= 2000 && z.h <= 2000 && Math.max(z.w / z.h, z.h / z.w) <= 4.1) { const i = await picture(p.src); p.w = i.naturalWidth; p.h = i.naturalHeight; } else Object.assign(p, await shrink(new Blob([b], { type: 'image/jpeg' }))); } catch { throw Error('Ein Bild in der Datei ist beschädigt.'); }
+    }
+    S = s; stale(); dirty = false; note('Stand geöffnet.'); show();
+  });
+});
+$('#save').addEventListener('click', () => { give(`Fundsachen-${S.letter}.json`, JSON.stringify(S), 'application/json'); dirty = false; note('Der Stand wurde als Download übergeben. Bitte kurz nachsehen, ob die Datei da ist. Sie enthält alle Bilder und eingetragenen Namen.'); });
+$('#list').addEventListener('click', () => give(`Fundsachen-${S.letter}.csv`, csv(S), 'text/csv'));
+$('#clean').addEventListener('click', () => { const n = all(S).filter(i => i.got).length; if (!n) return note('Es ist noch nichts als abgeholt markiert.'); if (!confirm('Bilder entfernen, auf denen alles abgeholt ist, und alle Namen von Abholern löschen? Auf Gruppenbildern bleiben abgeholte Stücke durchgestrichen.')) return; clean(S); touch(); note('Aufgeräumt. Die Namen der Abholer sind gelöscht.'); show(); });
+$('#images').addEventListener('click', async () => { for (const [k, s] of (await fresh()).entries()) setTimeout(() => give(`Fundsachen-${S.letter}-Seite-${k + 1}.jpg`, s), k * 300); });
+/** The finished pages of the present state, never older ones. */
+async function fresh() { while (!sheets.length) await poster(); return sheets; }
+$('#print').addEventListener('click', async () => { do { await fresh(); await Promise.all([...document.querySelectorAll('#paper img')].map(i => i.decode().catch(() => {}))); } while (!sheets.length); window.print(); });
+$('#text').addEventListener('click', async () => { const t = message(S); try { await navigator.clipboard.writeText(t); note('Begleittext kopiert.'); } catch { const a = el('textarea', { value: t }); document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); note(ok ? 'Begleittext kopiert.' : 'Kopieren ist in diesem Browser gesperrt.'); } });
+let wait; $('#form').addEventListener('input', e => { if (e.target.name) S[e.target.name] = e.target.value; else S.langs = [...document.querySelectorAll('#langs input:checked')].map(i => i.value); touch(); clearTimeout(wait); wait = setTimeout(e.target.name === 'letter' ? show : poster, 250); }); $('#form').addEventListener('submit', e => e.preventDefault());
+$('#form').elements.letter.append(...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => el('option', { textContent: l }))); $('#langs').append(...Object.entries(LANGS).filter(([l]) => l !== 'de').map(([l, v]) => el('label', {}, el('input', { type: 'checkbox', value: l }), ' ' + v.name)));
+window.addEventListener('beforeunload', e => { if (dirty && S.next > 1) e.preventDefault(); });
+
+/* drawn example things, so that nobody has to take a photo first */
+const THINGS = {
+  jacket: 'M-45-60L-15-72L15-72L45-60L78 30L52 40L42 5L42 75L-42 75L-42 5L-52 40L-78 30Z M0-70V75', bottle: 'M-14-70H14V-48Q26-40 26-20V70H-26V-20Q-26-40-14-48Z M-26 0H26 M-26 26H26',
+  cap: 'M-50 20Q-50-40 0-40Q50-40 50 20Z M20 20H92Q88 36 50 34L-50 20Z', lunch: 'M-55-35H55V38H-55Z M-55-8H55 M-14-14H14V4H-14Z', glove: 'M-26 60V-10Q-52-14-50-34Q-34-44-20-24V-52Q0-74 22-52V60Z', scarf: 'M-80-20Q0 10 80-22L84 4Q0 38-80 8Z M30 6L58 0L70 74L42 78Z',
+};
+$('#demo').addEventListener('click', async () => {
+  if (busy || !lose('ersetzen')) return; await alone(async () => {
+  const make = async (w, h, bg, list) => { const c = el('canvas', { width: w, height: h }), g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, w, h); for (const [kind, x, y, s, color] of list) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = color; g.strokeStyle = '#0005'; g.lineWidth = 3; const p = new Path2D(THINGS[kind]); g.fill(p); g.stroke(p); g.restore(); } return new Promise(r => c.toBlob(r, 'image/png')); };
+  S = blank(); const d = new Date(Date.now() + 21 * 864e5), two = v => String(v).padStart(2, '0'); Object.assign(S, { from: 'Musterschule Beispielstadt', contact: 'Nummer an das Sekretariat', place: 'Hausmeister, Raum 003, 7:30 bis 14 Uhr', after: 'Der Rest wird gespendet', until: `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}` });
+  await take([await make(1200, 800, '#c9b79c', [['jacket', 190, 230, 1.9, '#2f5fa8'], ['jacket', 560, 230, 1.7, '#b23a48'], ['cap', 900, 200, 1.5, '#2d6a4f'], ['bottle', 160, 610, 1.7, '#5fa8d3'], ['lunch', 480, 620, 1.7, '#e07a5f'], ['scarf', 860, 580, 1.8, '#7b4b94']]), await make(800, 640, '#dfe3e8', [['jacket', 400, 320, 3.2, '#e0a12b']]), await make(640, 800, '#dfe3e8', [['bottle', 320, 400, 4, '#3a7d44']]), await make(800, 640, '#dfe3e8', [['glove', 270, 330, 3, '#444d5c'], ['glove', 540, 330, 3, '#444d5c']])]);
+  const p = S.photos[0]; for (const [x, y, t] of [[.16, .29, 'Jacke, blau'], [.47, .29, 'Jacke, rot'], [.75, .25, ''], [.13, .76, ''], [.4, .78, 'Brotdose'], [.72, .73, '']]) addMark(S, p, x, y).note = t;
+  S.photos[2].items[0].note = 'Trinkflasche, grün'; stale(); dirty = false; note('Beispiel geladen. Ein Bild antippen, um Nummern zu setzen.'); show(); });
+});
+
+</script>
+</body>
+</html>

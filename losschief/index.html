@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-yVpI+I6O2nHR3Nm3AXKeVfHObpicwvOQOi/t4d6Rd9I='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>LosSchief</title>
+<style>:root{--ink:#14252a;--soft:#56546b;--line:#cfcddc;--bg:#f8fbfb;--main:#0b5c6b;--red:#b3202c;--redbg:#fde7e8;--yel:#fff0b8;--green:#17613b}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+#app{max-width:56rem;margin:0 auto;padding:1rem 1rem 4rem}
+header{display:flex;justify-content:space-between;align-items:center}
+.langs button{min-width:44px;min-height:44px;border:0;background:none;font:inherit;color:var(--soft);cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--main)}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.01em;margin:1.8rem 0 .8rem;max-width:20ch;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.3;margin:0 0 .8rem}
+h3{font-size:1.1rem;margin:2rem 0 .5rem}
+p{margin:0 0 .8rem;max-width:66ch}
+.soft{color:var(--soft);font-size:.93rem}
+.form{margin:2rem 0 0}
+textarea{display:block;width:100%;font:.93rem/1.6 ui-monospace,Consolas,monospace;padding:.8rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink);tab-size:14;resize:vertical}
+.line{display:flex;flex-wrap:wrap;gap:.4rem 2rem;margin:.8rem 0}
+.line label{display:flex;align-items:center;gap:.5rem;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--main);flex:none}
+select{font:inherit;min-height:44px;padding:0 .5rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink)}
+summary{min-height:44px;display:list-item;padding:.6rem 0;cursor:pointer;font-weight:600;color:var(--main)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.btn{min-height:48px;padding:.4rem 1.1rem;font:inherit;font-weight:600;border:2px solid var(--main);border-radius:6px;background:#fff;color:var(--main);cursor:pointer}
+.btn.main{background:var(--main);color:#fff;padding-inline:2rem}
+.btn.plain{border-color:transparent;background:none}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.err{color:var(--red);font-weight:600;margin:.6rem 0}
+.res{border-top:3px solid var(--ink);margin-top:2.5rem;padding-top:1.5rem}
+.verdict{padding:.9rem 1rem;border-radius:6px;outline-offset:3px}
+.verdict.high{background:var(--red);color:#fff}
+.verdict.warn{background:var(--yel)}
+.verdict.good{background:var(--green);color:#fff}
+.scroll{overflow-x:auto;margin:0 0 .6rem;background:#fff;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .8rem;text-align:right;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+th:first-child{text-align:left}
+thead th{color:var(--soft);font-size:.9rem}
+.sum>*{border-top:2px solid var(--ink);font-weight:700}
+td.high{background:var(--red);color:#fff;font-weight:700}
+td.warn{background:var(--yel);font-weight:700}
+td.new{background:#d6eef1;font-weight:700;white-space:nowrap}
+.list{list-style:none;padding:0;margin:1rem 0}
+.list li{padding:.6rem 0 .6rem 1.6rem;border-bottom:1px solid var(--line);position:relative;overflow-wrap:anywhere}
+.list li::before{content:"";position:absolute;left:0;top:1rem;width:.8rem;height:.8rem;background:#d9a400}
+.list li.high::before{background:var(--red);border-radius:50%}
+.how{display:block;color:var(--soft);font-variant-numeric:tabular-nums}
+.notes{padding-left:1.2rem;color:var(--soft)}
+@media print{
+@page{margin:15mm}
+body{background:#fff}
+.form,.acts,.langs,h1,.lead,#app>.soft{display:none}
+.res{border:0;margin:0}
+.scroll{overflow:visible}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.list li,tr{break-inside:avoid}
+}
+input[type=text]{font:inherit;width:100%;max-width:26rem;min-height:48px;padding:.4rem .8rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink)}
+.two{display:grid;gap:1.2rem 2rem;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;padding:0;margin:1.4rem 0 0}
+legend{font-weight:700;padding:0}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:.7rem;padding:.6rem 0;cursor:pointer;min-height:44px}
+.opt input{width:22px;height:22px;accent-color:var(--main);margin:.1rem 0 0}
+.opt span span{display:block;color:var(--soft);font-size:.93rem}
+.err ul{margin:0;padding-left:1.2rem}
+td.txt,th.txt{text-align:left}
+td,th{overflow-wrap:anywhere}
+.num{white-space:nowrap}
+.num small{color:var(--soft)}
+.down{color:var(--red);font-weight:700}
+.up{color:var(--green);font-weight:700}
+.print{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+td.none{color:var(--soft)}
+@media print{thead{display:table-header-group}}
+@media screen and (max-width:640px){
+#chances,#chances tbody{display:block}
+#chances thead{display:none}
+#chances tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.1rem .6rem;padding:.7rem .8rem;border-bottom:1px solid var(--line)}
+#chances tr:last-child{border-bottom:0}
+#chances th,#chances td{border:0;padding:0;text-align:left}
+#chances th,#chances .txt{grid-column:1/-1}
+#chances .num{white-space:normal}
+#chances .num::before{content:attr(data-l);display:block;color:var(--soft);font-weight:400;font-size:.82rem}
+#chances small{display:block}
+}
+@media print{
+.setup,.err,#own,details:not([open]),#drawform{display:none!important}
+h2,h3{break-after:avoid}
+:focus-visible{outline:none}
+}
+</style></head>
+<body><div id="app"></div><script type="module">
+// LosSchief core: chances under common draw procedures, the evenest possible chances, and a draw anyone can recompute.
+// People with the same wishes always have the same chance, so everything is computed per group of equal wishes ("type").
+const LIMITS = { people: 800, offers: 60, wishes: 20, budget: 40000, orders: 120 };
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const clean = s => s.normalize('NFC').replace(/[\s\u00a0]+/g, ' ').trim(), fold = s => clean(s).toLowerCase();
+const cells = l => l.split(/[;\t]/).map(clean);
+const lines = s => String(s).replace(/^\ufeff/, '').split(/\r\n|\r|\n/).map((text, i) => ({ text, n: i + 1 })).filter(l => l.text.replace(/[;\t]/g, '').trim());
+
+// ---------- input ----------
+function parseInput(offerText, peopleText) {
+  const errors = [], notes = [], offers = [], people = [], byName = new Map(), seen = new Map();
+  const err = (where, n, t, x = '') => errors.push({ where, n, t, x });
+  lines(offerText).forEach((l, i) => {
+    const c = cells(l.text), name = c[0], num = c.slice(1).filter(Boolean);
+    if (i === 0 && num.length === 1 && /^(freie )?(plätze|plaetze|platz|platzzahl|anzahl|kapazität|max\.?|maximum|places|seats|capacity|number)$/i.test(num[0])) { notes.push({ t: 'head', where: 'offers', x: clean(l.text) }); return; }
+    if (!name) return err('offers', l.n, 'noName');
+    if (num.length !== 1 || !/^\d{1,5}$/.test(num[0])) return err('offers', l.n, 'places', name);
+    if (byName.has(fold(name))) return err('offers', l.n, 'twice', name);
+    byName.set(fold(name), offers.length); offers.push({ name, cap: +num[0] });
+  });
+  if (!errors.length && !offers.length) err('offers', 0, 'none');
+  if (offers.length > LIMITS.offers) err('offers', 0, 'many', LIMITS.offers);
+  if (errors.length) return { errors, notes };
+  lines(peopleText).forEach((l, i) => {
+    const c = cells(l.text), name = c[0]; let wishes = [], unknown = null;
+    for (const w of c.slice(1).filter(Boolean)) {
+      const parts = byName.has(fold(w)) ? [w] : w.split(',').map(clean).filter(Boolean);
+      for (const p of parts) { const o = byName.get(fold(p)); if (o === undefined) unknown ??= p; else if (wishes.includes(o)) notes.push({ t: 'repeat', x: name, y: p }); else wishes.push(o); }
+    }
+    if (i === 0 && !wishes.length && unknown && /^(name|vorname|nachname|kind|person|nr\.?|nummer|teilnehmer|teilnehmerin|teilnehmende|child|applicant|participant|number)$/i.test(name) && c.slice(1).filter(Boolean).every(w => /^(\d\.? ?)?(wunsch|wünsche|wahl|angebot|priorität|prio|wish|wishes|choice|offer|priority)( ?\d)?$|^(erst|zweit|dritt)(wunsch|wahl)$/i.test(w))) { notes.push({ t: 'head', where: 'people', x: clean(l.text) }); return; }
+    if (!name) return err('people', l.n, 'noName');
+    const w1 = c.slice(1), last = w1.reduce((a, w, k) => w ? k : a, -1); if (w1.slice(0, last + 1).some(w => !w)) return err('people', l.n, 'gap', name);
+    if (unknown !== null) return err('people', l.n, 'unknown', unknown);
+    if (!wishes.length) return err('people', l.n, 'noWish', name);
+    if (wishes.length > LIMITS.wishes) return err('people', l.n, 'wishes', name);
+    if (seen.has(fold(name))) return err('people', l.n, 'twice', name);
+    seen.set(fold(name), 1); people.push({ name, wishes });
+  });
+  if (!errors.length && !people.length) err('people', 0, 'none');
+  if (people.length > LIMITS.people) err('people', 0, 'many', LIMITS.people);
+  return errors.length ? { errors, notes } : { offers, people, notes };
+}
+
+// types: equal wish lists (ordered) or equal wish sets
+function typesOf(people, ordered) {
+  const m = new Map();
+  people.forEach((p, i) => { const w = ordered ? p.wishes : [...p.wishes].sort((a, b) => a - b), k = w.join(','); if (!m.has(k)) m.set(k, { wishes: w, who: [] }); m.get(k).who.push(i); });
+  return [...m.values()];
+}
+
+// ---------- exact fractions ----------
+const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+const F = { zero: [0n, 1n], one: [1n, 1n], of: (a, b) => F.norm(BigInt(a), BigInt(b)), norm: (n, d) => { const g = gcd(n, d) || 1n; return [n / g, d / g]; }, add: (a, b) => F.norm(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), mul: (a, b) => F.norm(a[0] * b[0], a[1] * b[1]) };
+const D = { zero: 0, one: 1, of: (a, b) => Number(a) / Number(b), add: (a, b) => a + b, mul: (a, b) => a * b };
+const toNumber = f => typeof f === 'number' ? f : Number(f[0] * 10n ** 40n / f[1]) / 1e40;
+const CH = []; const choose = (n, k) => { if (k < 0 || k > n) return 0n; k = Math.min(k, n - k); const r = (CH[n] ??= [1n]); for (let i = r.length; i <= k; i++) r[i] = r[i - 1] * BigInt(n - i + 1) / BigInt(i); return r[k]; };
+
+// ---------- chances under a procedure ----------
+const METHODS = ['offers', 'rounds', 'people'];
+function stepsFor(method, types, order) {
+  if (method === 'offers') return order.map(o => ({ o, on: types.map(t => t.wishes.includes(o)) }));
+  const out = [], max = Math.max(...types.map(t => t.wishes.length));
+  for (let r = 0; r < max; r++) for (const o of order) { const on = types.map(t => t.wishes[r] === o); if (on.some(Boolean)) out.push({ o, on }); }
+  return out;
+}
+const put = (R, map, n, c, p) => { const k = n.join() + '|' + c.join(), e = map.get(k); if (e) e.p = R.add(e.p, p); else map.set(k, { n, c, p }); };
+// Returns the expected number of placed people per type, or null when the budget is used up.
+function chances(method, types, offers, order, { exact = true, budget = { left: LIMITS.budget } } = {}) {
+  const R = exact ? F : D, T = types.length, won = types.map(() => R.zero), people = types.reduce((a, t) => a + t.who.length, 0);
+  let layer = new Map(); put(R, layer, types.map(t => t.who.length), offers.map(o => Math.min(o.cap, people)), R.one);
+  const spend = () => --budget.left >= 0;
+  if (method === 'people') {
+    while (layer.size) {
+      const next = new Map();
+      for (const { n, c, p } of layer.values()) {
+        const pick = types.map((t, i) => n[i] ? t.wishes.find(o => c[o] > 0) : undefined), live = n.map((x, i) => pick[i] === undefined ? 0 : x), N = live.reduce((a, b) => a + b, 0);
+        if (!N) continue;
+        for (let i = 0; i < T; i++) if (live[i]) {
+          if (!spend()) return null;
+          const q = R.mul(p, R.of(live[i], N)), n2 = live.slice(), c2 = c.slice(); n2[i]--; c2[pick[i]]--; won[i] = R.add(won[i], q);
+          put(R, next, n2, c2, q);
+        }
+      }
+      layer = next;
+    }
+    return won;
+  }
+  const steps = stepsFor(method, types, order);
+  for (let s = 0; s < steps.length; s++) {
+    const { o, on } = steps[s], next = new Map(), later = types.map((_, i) => steps.slice(s + 1).some(x => x.on[i])), open = offers.map((_, j) => steps.slice(s + 1).some(x => x.o === j));
+    for (const { n, c, p } of layer.values()) {
+      const el = []; let N = 0; for (let i = 0; i < T; i++) if (on[i] && n[i]) { el.push(i); N += n[i]; }
+      const k = Math.min(c[o], N);
+      if (k) for (const i of el) won[i] = R.add(won[i], R.mul(p, R.of(k * n[i], N)));
+      const track = el.filter(i => later[i]), rest = N - track.reduce((a, i) => a + n[i], 0), total = choose(N, k), n2 = n.map((x, i) => later[i] ? x : 0), c2 = c.map((x, j) => open[j] ? (j === o ? x - k : x) : 0);
+      const go = (d, left, ways) => {
+        if (d === track.length) { if (left > rest) return true; if (!spend()) return false; put(R, next, n2.slice(), c2, R.mul(p, R.of(ways * choose(rest, left), total))); return true; }
+        const i = track[d], room = rest + track.slice(d + 1).reduce((a, j) => a + n[j], 0);
+        for (let x = Math.max(0, left - room); x <= Math.min(n[i], left); x++) { n2[i] = n[i] - x; if (!go(d + 1, left - x, ways * choose(n[i], x))) return false; }
+        n2[i] = n[i]; return true;
+      };
+      if (!go(0, k, 1n)) return null;
+    }
+    layer = next;
+  }
+  return won;
+}
+// Repeated draws, for lists too large for the exact calculation.
+function simulate(method, types, offers, order, runs, seed = 1) {
+  let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const all = types.flatMap((t, i) => t.who.map(() => i)), won = types.map(() => 0), steps = method === 'people' ? null : stepsFor(method, types, order);
+  for (let r = 0; r < runs; r++) {
+    const c = offers.map(o => o.cap);
+    if (!steps) { const q = all.slice(); for (let i = q.length - 1; i >= 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = q[j]; q[j] = q[i]; const o = types[t].wishes.find(x => c[x] > 0); if (o !== undefined) { c[o]--; won[t]++; } } continue; }
+    const n = types.map(t => t.who.length);
+    for (const { o, on } of steps) {
+      let N = 0; for (let i = 0; i < n.length; i++) if (on[i]) N += n[i];
+      while (c[o] > 0 && N > 0) { let x = Math.floor(rnd() * N), i = 0; for (; ; i++) if (on[i]) { if (x < n[i]) break; x -= n[i]; } n[i]--; N--; c[o]--; won[i]++; }
+    }
+  }
+  return won.map(w => w / runs);
+}
+
+// ---------- the evenest possible chances ----------
+function flow(n, edges, s, t) { // Dinic; edges [from, to, capacity]; returns the flow per edge and the residual graph
+  const g = Array.from({ length: n }, () => []), E = []; for (const [a, b, c] of edges) { g[a].push(E.length); E.push({ to: b, c }); g[b].push(E.length); E.push({ to: a, c: 0 }); }
+  let total = 0;
+  for (;;) {
+    const lv = Array(n).fill(-1), q = [s]; lv[s] = 0; for (const u of q) for (const i of g[u]) if (E[i].c > 0 && lv[E[i].to] < 0) { lv[E[i].to] = lv[u] + 1; q.push(E[i].to); }
+    if (lv[t] < 0) return { total, on: edges.map((_, i) => E[2 * i + 1].c), g, E, reach: lv.map(x => x >= 0) };
+    const it = Array(n).fill(0), dfs = (u, f) => { if (u === t) return f; for (; it[u] < g[u].length; it[u]++) { const i = g[u][it[u]], e = E[i]; if (e.c > 0 && lv[e.to] === lv[u] + 1) { const d = dfs(e.to, Math.min(f, e.c)); if (d) { e.c -= d; E[i ^ 1].c += d; return d; } } } return 0; };
+    for (let f; (f = dfs(s, Infinity));) total += f;
+  }
+}
+const g2 = (a, b) => b ? g2(b, a % b) : a;
+// Lexicographic max-min: raise the lowest chance as far as possible, then the next lowest, and so on.
+// Stages use separate offers. Chance in a stage is p/q; x holds expected places in units of 1/q.
+function fairChances(types, offers) {
+  let T = types.map((_, i) => i), O = offers.map((_, j) => j); const people = types.reduce((a, t) => a + t.who.length, 0), cap = offers.map(o => Math.min(o.cap, people)), chance = [], stages = [];
+  while (T.length) {
+    let p = 1, q = 1, r, ed;
+    for (;;) {
+      const s = T.length + O.length, t = s + 1; ed = [];
+      T.forEach((ty, a) => { ed.push([s, a, types[ty].who.length * p]); O.forEach((o, b) => { if (types[ty].wishes.includes(o)) ed.push([a, T.length + b, Infinity]); }); }); O.forEach((o, b) => ed.push([T.length + b, t, cap[o] * q]));
+      r = flow(t + 1, ed, s, t); if (r.total === T.reduce((x, ty) => x + types[ty].who.length * p, 0)) { r.t = t; break; }
+      const S = T.filter((_, a) => r.reach[a]), N = O.filter(o => S.some(ty => types[ty].wishes.includes(o))), c = N.reduce((x, o) => x + cap[o], 0), n = S.reduce((x, ty) => x + types[ty].who.length, 0), d = g2(c, n); p = c / d; q = n / d;
+    }
+    // who cannot be raised any further: no path to a free place in the residual graph
+    const can = Array(r.g.length).fill(false), qu = [r.t]; can[r.t] = true; for (const u of qu) for (const i of r.g[u]) { const v = r.E[i].to; if (r.E[i ^ 1].c > 0 && !can[v]) { can[v] = true; qu.push(v); } }
+    const done = p === q ? T : T.filter((_, a) => !can[a]), used = p === q ? O : O.filter(o => done.some(ty => types[ty].wishes.includes(o))), x = [];
+    ed.forEach(([a, b], i) => { if (a < T.length && done.includes(T[a]) && r.on[i]) x.push({ t: T[a], o: O[b - T.length], v: r.on[i] }); });
+    for (const ty of done) chance[ty] = [BigInt(p), BigInt(q)];
+    stages.push({ types: done, offers: used, p, q, x });
+    T = T.filter(ty => !done.includes(ty)); O = O.filter(o => !used.includes(o));
+  }
+  return { chance, stages };
+}
+// Splits a stage into whole-number plans with whole-number weights that add up to q: one number from 1 to q picks a plan.
+function plans(stage) {
+  let x = stage.x.map(e => ({ ...e })), R = stage.q; const out = [];
+  const key = e => [`t${e.t}`, `o${e.o}`];
+  while (R > 0) {
+    const nodes = new Map(), id = k => { if (!nodes.has(k)) nodes.set(k, { i: nodes.size, v: 0 }); return nodes.get(k); };
+    for (const e of x) for (const k of key(e)) id(k).v += e.v;
+    // lower and upper bound for every cell, row and column; circulation with lower bounds
+    const list = [], m = nodes.size, s = m, t = m + 1, S = m + 2, Z = m + 3, need = Array(m + 2).fill(0), ed = [];
+    const add = (a, b, v) => { const lo = Math.floor(v / R), hi = Math.ceil(v / R); list.push({ lo, hi, v }); ed.push([a, b, hi - lo]); need[b] += lo; need[a] -= lo; };
+    for (const e of x) add(id(key(e)[0]).i, id(key(e)[1]).i, e.v);
+    for (const [k, n] of nodes) k[0] === 't' ? add(s, n.i, n.v) : add(n.i, t, n.v);
+    ed.push([t, s, 1e9]); let want = 0; need.forEach((v, i) => { if (v > 0) { ed.push([S, i, v]); want += v; } else if (v < 0) ed.push([i, Z, -v]); });
+    const r = flow(m + 4, ed, S, Z); if (r.total !== want) throw new Error('plan');
+    let w = R; list.forEach((b, i) => { b.z = b.lo + r.on[i]; if (b.hi > b.lo) w = Math.min(w, b.z === b.hi ? b.v - b.lo * R : b.hi * R - b.v); });
+    out.push({ weight: w, seats: x.map((e, i) => ({ t: e.t, o: e.o, n: list[i].z })).filter(e => e.n) });
+    x = x.map((e, i) => ({ ...e, v: e.v - w * list[i].z })).filter(e => e.v > 0); R -= w;
+  }
+  return out;
+}
+
+// ---------- audit ----------
+function* permutations(a) { if (a.length < 2) { yield a; return; } for (let i = 0; i < a.length; i++) for (const r of permutations([...a.slice(0, i), ...a.slice(i + 1)])) yield [a[i], ...r]; }
+function audit({ offers, people }, method, { budget = LIMITS.budget, runs } = {}) {
+  const types = typesOf(people, method !== 'offers'), order = offers.map((_, i) => i), size = types.map(t => t.who.length);
+  let won = chances(method, types, offers, order, { budget: { left: budget } }), margin = 0; const exact = !!won;
+  if (!won) { runs ??= Math.max(4000, Math.min(20000, Math.floor(4e6 / people.length))); won = simulate(method, types, offers, order, runs); margin = Math.sqrt(Math.log(2 * types.length / 0.001) / (2 * runs)); } else runs = 0;
+  const sets = typesOf(people, false), fair = fairChances(sets, offers), rows = [];
+  types.forEach((t, i) => { const now = exact ? F.mul(won[i], [1n, BigInt(size[i])]) : won[i] / size[i]; for (const w of t.who) rows[w] = { now, nowN: toNumber(now) }; });
+  sets.forEach((t, i) => { for (const w of t.who) { const r = rows[w], f = fair.chance[i]; r.fair = f; r.fairN = toNumber(f); r.diff = r.nowN - r.fairN; r.side = exact ? Math.sign(Number(r.now[0] * f[1] - f[0] * r.now[1])) : r.diff > margin ? 1 : r.diff < -margin ? -1 : 0; } });
+  // the same procedure with the offers in every other order
+  let orders = null;
+  if (method !== 'people' && offers.length > 1) {
+    let count = 1; for (let i = 2; i <= offers.length; i++) count *= i;
+    if (count <= LIMITS.orders) {
+      const b = { left: budget * 4 }, lo = types.map(() => 2), hi = types.map(() => -1); let ok = true;
+      for (const o of permutations(order)) { const w = chances(method, types, offers, o, { exact: false, budget: b }); if (!w) { ok = false; break; } w.forEach((x, i) => { const v = x / size[i]; lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); }); }
+      if (ok) { orders = { count }; types.forEach((t, i) => { for (const w of t.who) Object.assign(rows[w], { lo: lo[i], hi: hi[i] }); }); }
+    }
+  }
+  const sum = k => rows.reduce((a, r) => a + r[k], 0), below = rows.filter(r => r.side < 0), worst = below.reduce((a, r) => Math.min(a, r.diff), 0);
+  return { rows, exact, runs, margin, orders, below: below.length, worst, placed: sum('nowN'), possible: Math.round(sum('fairN')), stages: fair.stages.length };
+}
+
+// ---------- a draw anyone can recompute ----------
+const K = [], H0 = [];
+{ let n = 2; const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+  while (K.length < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) { if (H0.length < 8) H0.push(frac(Math.sqrt(n))); K.push(frac(Math.cbrt(n))); } n++; } }
+function sha256(bytes) {
+  const len = bytes.length, size = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(size), v = new DataView(m.buffer);
+  m.set(bytes); m[len] = 128; v.setUint32(size - 8, Math.floor(len / 536870912)); v.setUint32(size - 4, (len << 3) >>> 0);
+  const h = H0.slice(), w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < size; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], b = w[i - 2]; w[i] = w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10)); }
+    let [a, b, c, d, e, f, g, j] = h;
+    for (let i = 0; i < 64; i++) { const t1 = (j + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0; j = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0; }
+    [a, b, c, d, e, f, g, j].forEach((x, i) => { h[i] = (h[i] + x) | 0; });
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer); h.forEach((x, i) => ov.setUint32(i * 4, x >>> 0)); return out;
+}
+const enc = s => new TextEncoder().encode(s), hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+// The order of the lines does not matter. The order of the wishes does: it decides which place a winner gets.
+function canonical({ offers, people }) {
+  const os = offers.map(o => ({ ...o })).sort((a, b) => cmp(a.name, b.name)), at = new Map(os.map((o, i) => [o.name, i]));
+  const ps = people.map(p => ({ name: p.name, wishes: p.wishes.map(o => at.get(offers[o].name)) })).sort((a, b) => cmp(a.name, b.name));
+  return { offers: os, people: ps };
+}
+const fingerprint = input => { const c = canonical(input); return hex(sha256(enc('LosSchief-1|' + JSON.stringify([c.offers.map(o => [o.name, o.cap]), c.people.map(p => [p.name, p.wishes])])))); };
+// Digits only, without leading zeros, sorted: one set of drawn numbers can be written in one way only.
+const cleanSeed = s => { const x = String(s).split(/[\s,;+.\-–/]+/).filter(Boolean); return x.every(y => /^\d+$/.test(y)) ? x.map(y => y.replace(/^0+(?=\d)/, '')).sort((a, b) => a.length - b.length || cmp(a, b)).join(' ') : ''; };
+// The plan decides who gets a place. Which place: the winners choose in a drawn order, each the best wish that still leaves every other winner a place.
+function settle(c, got, below) {
+  const free = c.offers.map(o => o.cap), open = new Set(), order = []; got.forEach((o, i) => { if (o !== null) { free[o]--; open.add(i); order.push(i); } });
+  for (let i = order.length - 1; i > 0; i--) { const j = below(i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+  for (const me of order) {
+    open.delete(me); const old = got[me]; free[old]++;
+    for (const want of c.people[me].wishes) {
+      const from = new Map([[want, null]]), q = [want]; let end = -1; // move others along, starting at the wanted offer, until a free place is found
+      for (const o of q) { if (free[o] > 0) { end = o; break; } for (const i of open) if (got[i] === o) for (const w of c.people[i].wishes) if (!from.has(w)) { from.set(w, i); q.push(w); } }
+      if (end < 0) continue;
+      free[end]--; for (let o = end; from.get(o) !== null;) { const i = from.get(o), back = got[i]; got[i] = o; o = back; }
+      got[me] = want; break;
+    }
+  }
+}
+function draw(input, seedText) {
+  const c = canonical(input), seed = cleanSeed(seedText); if (!seed) throw new Error('seed');
+  const print = fingerprint(input); let block = 0;
+  const below = n => { const lim = Math.floor(4294967296 / n) * n; for (;;) { const x = new DataView(sha256(enc(`LosSchief-1|${print}|${seed}|${block++}`)).buffer).getUint32(0); if (x < lim) return x % n; } };
+  const types = typesOf(c.people, false).sort((a, b) => cmp(a.who[0], b.who[0])), { stages } = fairChances(types, c.offers), got = c.people.map(() => null), picks = [];
+  for (const st of stages) {
+    const ps = plans(st), number = below(st.q) + 1; let k = 0, acc = ps[0].weight; while (number > acc) acc += ps[++k].weight;
+    picks.push({ number, of: st.q });
+    for (const t of st.types) { const who = types[t].who.slice(); for (let i = who.length - 1; i > 0; i--) { const j = below(i + 1); [who[i], who[j]] = [who[j], who[i]]; } let n = 0; for (const s of ps[k].seats) if (s.t === t) for (let i = 0; i < s.n; i++) got[who[n++]] = s.o; }
+  }
+  settle(c, got, below);
+  return { print, seed, picks, result: c.people.map((p, i) => ({ name: p.name, offer: got[i] === null ? null : c.offers[got[i]].name })) };
+}
+
+
+const T = {
+de: { tag: 'Haben bei Ihrer Verlosung wirklich alle die gleiche Chance?', lead: 'Kurse, Ferienprogramm, Kita, Betriebsausflug: Auch wenn jedes einzelne Los fair gezogen wird, kann die Reihenfolge der Ziehung manche Personen benachteiligen. LosSchief rechnet die Chancen aus und kann ausgeglichen verlosen.', off: 'LosSchief sendet und speichert nichts. Vorsicht beim Kopieren: Je nach Einstellung behält Ihr Gerät kopierte Namen oder gleicht sie mit anderen Geräten ab.',
+ offers: 'Angebote und Plätze', offersD: 'Ein Angebot pro Zeile, in der Reihenfolge, in der verlost wird: Name; Plätze', people: 'Personen und Wünsche', peopleD: 'Eine Person pro Zeile: Name; 1. Wunsch; 2. Wunsch. Aus Excel kopieren geht auch. Statt Namen können Sie Nummern verwenden.',
+ how: 'So wird bisher verlost', m: { offers: ['Angebot für Angebot', 'Für das erste Angebot wird unter allen gelost, die es gewählt haben, dann für das nächste. Wer einen Platz hat, scheidet aus.'], rounds: ['Erst alle Erstwünsche, dann alle Zweitwünsche', 'In jeder Runde wird Angebot für Angebot gelost. Wer einen Platz hat, scheidet aus.'], people: ['Person für Person', 'Die Reihenfolge der Personen wird gelost. Jede bekommt ihren besten noch freien Wunsch.'] },
+ one: 'Gerechnet wird mit höchstens einem Platz pro Person. Vorrechte, zum Beispiel für Geschwister, werden nicht berücksichtigt.', check: 'Chancen berechnen', busy: 'Rechnet …', sample: 'Beispiel', clear: 'Leeren',
+ line: n => `Zeile ${n}: `, wo: { offers: 'Angebote', people: 'Personen' }, e: { noName: () => 'Der Name fehlt.', places: x => `„${x}“ braucht genau eine ganze Zahl für die Plätze, zum Beispiel „${x}; 10“.`, twice: x => `„${x}“ kommt doppelt vor. Bitte unterscheidbar benennen.`, none: () => 'Bitte mindestens eine Zeile eintragen.', many: x => `Höchstens ${x} Zeilen.`, unknown: x => `„${x}“ steht nicht bei den Angeboten.`, noWish: x => `Bei „${x}“ fehlt ein Wunsch.`, gap: x => `Bei „${x}“ ist ein Wunsch leer, danach steht aber noch einer. Bitte die Wünsche ohne Lücke eintragen.`, wishes: x => `„${x}“ hat mehr als ${LIMITS.wishes} Wünsche.` }, more: n => `und ${n} weitere`,
+ n: { head: x => `Als Überschrift übersprungen: ${x.x}`, repeat: x => `Doppelter Wunsch bei ${x.x} nur einmal gezählt: ${x.y}` },
+ bad: (n, all) => `${n} von ${all} Personen ${n === 1 ? 'hat' : 'haben'} eine geringere Chance als nötig`, badEst: (n, all) => `Mindestens ${n} von ${all} Personen ${n === 1 ? 'hat' : 'haben'} eine geringere Chance als nötig`, good: 'Niemand ist schlechter gestellt als bei der ausgeglichenen Verlosung', goodEst: 'Keine Benachteiligung gefunden, aber nur geschätzt',
+ badD: (r, a) => `Am stärksten betroffen: ${r} mit ${a}.`, vs: (x, y) => `${x} statt ${y}`, goodD: 'Das gilt für diese Liste und dieses Verfahren. Mit anderen Wünschen kann es anders ausfallen.',
+ empty: (a, b) => `Im Durchschnitt werden nur ${a} von ${b} möglichen Plätzen vergeben.`, exact: 'Alle Chancen sind exakt berechnet, nicht geschätzt.', est: (n, m) => `Für diese Liste ist die exakte Rechnung zu groß. Die bisherigen Chancen sind aus ${n} Probeziehungen geschätzt. Mit 99,9 % Sicherheit liegt keine Schätzung mehr als ${m} Prozentpunkte daneben. Kleinere Unterschiede kann diese Prüfung nicht erkennen.`,
+ ord: (r, a, b) => `Schon die Reihenfolge der Angebote verändert Chancen: Bei ${r} liegt die Chance je nach Reihenfolge zwischen ${a} und ${b}.`, why: 'Was heißt ausgeglichen?', whyD: 'Die niedrigste Chance wird so weit angehoben, wie es die Plätze erlauben, dann die nächste und so weiter. Dabei bleibt kein Platz leer, den jemand auf der Liste haben möchte und noch bekommen könnte. Alle mit den gleichen Wünschen haben die gleiche Chance. Wer mehr Angebote wählt, kann seine Chance auf irgendeinen Platz erhöhen. Bitten Sie deshalb, nur Angebote zu nennen, die wirklich infrage kommen. Zuerst wird gelost, wer einen Platz bekommt. Danach wählen diese Personen in geloster Reihenfolge ihren besten Wunsch, bei dem für alle anderen noch ein Platz bleibt.',
+ th: ['Person', 'Wünsche', 'Bisher', 'Ausgeglichen', 'Unterschied'], pts: 'Punkte', same: 'gleich', unsure: 'nicht erkennbar',
+ draw: 'Ausgeglichen verlosen', drawD: 'Nehmen Sie Zahlen, die niemand vorher kennen kann, zum Beispiel die nächsten Lottozahlen. Veröffentlichen Sie vor der Ziehung drei Dinge: die Prüfsumme der Liste, welche Ziehung gilt und welche Zahlen genau zählen, zum Beispiel nur die sechs Gewinnzahlen ohne Superzahl. Sonst könnte jemand mehrere Varianten ausprobieren. Dann kann jeder, der die Liste hat, das Ergebnis nachrechnen. Die Reihenfolge der Zahlen ist egal. Die Prüfsumme zeigt nur, dass die Liste danach nicht geändert wurde, nicht dass sie stimmt.', fp: 'Prüfsumme der Liste', seed: 'Öffentliche Zahlen', seedP: 'z. B. 4 11 23 30 38 45', rand: 'Zufallszahl erzeugen', go: 'Verlosen', noSeed: 'Bitte nur Zahlen eintragen, getrennt durch Leerzeichen oder Komma.', randD: 'Diese Zahl hat Ihr Gerät erzeugt. Andere müssen Ihnen glauben, dass Sie nur einmal gezogen haben.',
+ res: 'Ergebnis', got: 'Platz', none: 'kein Platz', placed: (a, b) => `${a} von ${b} Personen haben einen Platz.`, used: 'Verwendete Zahlen', copy: 'Ergebnis kopieren', copied: 'Kopiert', copyNo: 'Kopieren nicht erlaubt. Bitte die Tabelle markieren.', print: 'Bericht drucken', legal: 'Prüfen Sie vor dem Einsatz, ob Ihre Satzung oder Ausschreibung ein bestimmtes Verfahren vorschreibt.', proc: 'Geprüftes Verfahren', places: 'Plätze' },
+en: { tag: 'Does everyone in your lottery really have the same chance?', lead: 'Courses, holiday programmes, childcare, staff trips: even when every single draw is fair, the order of the draws can put some people at a disadvantage. LosSchief works out the chances and can run an even draw.', off: 'LosSchief sends and saves nothing. Take care when copying: depending on its settings, your device may keep copied names or sync them to other devices.',
+ offers: 'Offers and places', offersD: 'One offer per line, in the order they are drawn: name; places', people: 'People and wishes', peopleD: 'One person per line: name; 1st wish; 2nd wish. Pasting from Excel works too. You can use numbers instead of names.',
+ how: 'How places are drawn today', m: { offers: ['Offer by offer', 'The first offer is drawn among everyone who chose it, then the next one. Anyone with a place drops out.'], rounds: ['All first wishes, then all second wishes', 'Each round draws offer by offer. Anyone with a place drops out.'], people: ['Person by person', 'The order of the people is drawn. Each gets their best wish that is still free.'] },
+ one: 'The calculation allows at most one place per person. Priority rules, for example for siblings, are not included.', check: 'Work out the chances', busy: 'Calculating …', sample: 'Example', clear: 'Clear',
+ line: n => `line ${n}: `, wo: { offers: 'Offers', people: 'People' }, e: { noName: () => 'The name is missing.', places: x => `“${x}” needs exactly one whole number for the places, for example “${x}; 10”.`, twice: x => `“${x}” appears twice. Please use different names.`, none: () => 'Please enter at least one line.', many: x => `At most ${x} lines.`, unknown: x => `“${x}” is not in the list of offers.`, noWish: x => `“${x}” has no wish.`, gap: x => `“${x}” has an empty wish followed by another one. Please enter the wishes without gaps.`, wishes: x => `“${x}” has more than ${LIMITS.wishes} wishes.` }, more: n => `and ${n} more`,
+ n: { head: x => `Skipped as a heading: ${x.x}`, repeat: x => `Repeated wish counted once for ${x.x}: ${x.y}` },
+ bad: (n, all) => `${n} of ${all} people ${n === 1 ? 'has' : 'have'} a lower chance than necessary`, badEst: (n, all) => `At least ${n} of ${all} people ${n === 1 ? 'has' : 'have'} a lower chance than necessary`, good: 'Nobody is worse off than in the even draw', goodEst: 'No disadvantage found, but only estimated',
+ badD: (r, a) => `Most affected: ${r} with ${a}.`, vs: (x, y) => `${x} instead of ${y}`, goodD: 'This holds for this list and this procedure. With other wishes it can turn out differently.',
+ empty: (a, b) => `On average only ${a} of ${b} possible places are given out.`, exact: 'All chances are calculated exactly, not estimated.', est: (n, m) => `The exact calculation is too large for this list. Today's chances are estimated from ${n} trial draws. With 99.9 % confidence no estimate is off by more than ${m} percentage points. This check cannot detect smaller differences.`,
+ ord: (r, a, b) => `The order of the offers alone changes chances: for ${r} the chance lies between ${a} and ${b}, depending on the order.`, why: 'What does even mean?', whyD: 'The lowest chance is raised as far as the places allow, then the next lowest, and so on. No place stays empty that someone on the list wants and could still get. People with the same wishes have the same chance. Naming more offers can raise the chance of getting some place, so ask people to name only offers they would really take. First the draw decides who gets a place. Then these people choose in a drawn order, each taking their best wish that still leaves a place for everyone else.',
+ th: ['Person', 'Wishes', 'Today', 'Even draw', 'Difference'], pts: 'points', same: 'same', unsure: 'not detectable',
+ draw: 'Run the even draw', drawD: 'Use numbers nobody can know in advance, for example the next national lottery numbers. Publish three things before that draw: the checksum of the list, which draw counts, and exactly which numbers count, for example only the main numbers without the bonus ball. Otherwise someone could try several variants. Anyone who has the list can then recompute the result. The order of the numbers does not matter. The checksum only shows that the list was not changed afterwards, not that it is correct.', fp: 'Checksum of the list', seed: 'Public numbers', seedP: 'e.g. 4 11 23 30 38 45', rand: 'Create a random number', go: 'Draw', noSeed: 'Please enter numbers only, separated by spaces or commas.', randD: 'Your device created this number. Others have to trust that you drew only once.',
+ res: 'Result', got: 'Place', none: 'no place', placed: (a, b) => `${a} of ${b} people have a place.`, used: 'Numbers used', copy: 'Copy result', copied: 'Copied', copyNo: 'Copying was refused. Please select the table.', print: 'Print report', legal: 'Before you use it, check whether your rules or announcement require a certain procedure.', proc: 'Procedure checked', places: 'places' } };
+const SAMPLE = { de: ['Klettern; 2\nKochen; 2\nRobotik; 1', 'Anna; Klettern\nBen; Kochen\nCem; Klettern; Kochen\nDana; Klettern\nEmil; Kochen; Klettern\nFinja; Robotik; Kochen\nGökhan; Klettern; Robotik\nHanna; Robotik'], en: ['Climbing; 2\nCooking; 2\nRobotics; 1', 'Anna; Climbing\nBen; Cooking\nCem; Climbing; Cooking\nDana; Climbing\nEmil; Cooking; Climbing\nFinja; Robotics; Cooking\nGrace; Climbing; Robotics\nHanna; Robotics'] };
+const app = document.getElementById('app'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), $ = s => app.querySelector(s);
+const S = { lang: (navigator.language || 'de').startsWith('de') ? 'de' : 'en', offers: '', people: '', method: 'offers', errs: [], res: null, seed: '', own: false, drawn: null, seedErr: '' };
+const nf = (x, d = 1) => new Intl.NumberFormat(S.lang === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: d }).format(x);
+const pct = x => `${x > 0 && x < 0.0005 ? '<\u2009' + nf(0.1) : x < 1 && x > 0.9995 ? '>\u2009' + nf(99.9) : nf(x * 100)}\u00a0%`;
+const both = f => typeof f === 'number' ? pct(f) : `${pct(f[0] > 0n && f[0] * 2000n < f[1] ? 1e-9 : f[0] < f[1] && (f[1] - f[0]) * 2000n < f[1] ? 1 - 1e-9 : toNumber(f))}${f[1] > 1n && f[1] < 1000n ? ` <small>(${f[0]}/${f[1]})</small>` : ''}`;
+
+function drop() { S.res = null; S.drawn = null; S.seedErr = ''; $('.res')?.remove(); }
+async function run() {
+  S.res = null; S.drawn = null; S.seedErr = ''; const x = parseInput(S.offers, S.people); S.errs = x.errors ?? [];
+  if (!S.errs.length) { const b = $('#check'); b.textContent = T[S.lang].busy; b.disabled = true; await new Promise(r => setTimeout(r, 30)); S.res = { x, au: audit(x, S.method), fp: fingerprint(x) }; }
+  render(); $(S.errs.length ? (S.errs[0].where === 'offers' ? '#offers' : '#people') : '#verdict')?.focus();
+}
+function errors(t) { const e = S.errs; return e.length ? `<ul>${e.slice(0, 6).map(x => `<li>${t.wo[x.where]}${x.n ? ', ' + t.line(x.n) : ': '}${esc(t.e[x.t](x.x))}</li>`).join('')}${e.length > 6 ? `<li>${t.more(e.length - 6)}</li>` : ''}</ul>` : ''; }
+function result(t) {
+  const { x, au, fp } = S.res, R = au.rows, P = x.people, bad = au.below > 0, wi = R.reduce((a, r, i) => r.side < 0 && (a < 0 || r.diff < R[a].diff) ? i : a, -1), sp = R.reduce((a, r, i) => r.hi - r.lo > (a < 0 ? 0.0005 : R[a].hi - R[a].lo + 1e-9) ? i : a, -1);
+  const cls = bad ? (au.worst <= -0.05 ? 'high' : 'warn') : au.exact ? 'good' : 'warn', all = P.map((_, i) => i).sort((a, b) => R[a].side < 0 || R[b].side < 0 ? Math.min(R[a].side, 0) - Math.min(R[b].side, 0) || R[a].diff - R[b].diff || a - b : a - b);
+  const diff = r => r.side === 0 ? `<td class="num" data-l="${t.th[4]}">${au.exact ? t.same : t.unsure}</td>` : `<td class="num ${r.side < 0 ? 'down' : 'up'}" data-l="${t.th[4]}">${r.side < 0 ? '−' : '+'}${Math.abs(r.diff) < 0.0005 ? '<\u2009' + nf(0.1) : nf(Math.abs(r.diff) * 100)} ${t.pts}</td>`;
+  return `<section class="res"><h2 id="verdict" class="verdict ${cls}" tabindex="-1">${bad ? (au.exact ? t.bad : t.badEst)(au.below, P.length) : au.exact ? t.good : t.goodEst}</h2>
+<p>${bad ? t.badD(esc(P[wi].name), t.vs(pct(R[wi].nowN), pct(R[wi].fairN))) : t.goodD}${au.possible - au.placed > (au.exact ? 0.005 : 0.2) ? ' ' + t.empty(nf(au.placed, 2), au.possible) : ''}</p>
+${sp >= 0 ? `<p>${t.ord(esc(P[sp].name), pct(R[sp].lo), pct(R[sp].hi))}</p>` : ''}
+<p class="soft">${t.proc}: ${t.m[S.method][0]}. ${au.exact ? t.exact : t.est(nf(au.runs, 0), nf(au.margin * 100))}</p>
+<p class="soft">${t.places}: ${x.offers.map(o => `${esc(o.name)} ${o.cap}`).join(', ')}</p>
+${x.notes.length ? `<ul class="notes">${x.notes.map(n => `<li>${esc(t.n[n.t](n))}</li>`).join('')}</ul>` : ''}
+<div class="scroll" tabindex="0"><table id="chances"><thead><tr>${t.th.map((h, i) => `<th class="${i < 2 ? 'txt' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${all.map(i => `<tr><th>${esc(P[i].name)}</th><td class="txt">${P[i].wishes.map(o => esc(x.offers[o].name)).join(', ')}</td><td class="num" data-l="${t.th[2]}">${both(R[i].now)}</td><td class="num" data-l="${t.th[3]}">${both(R[i].fair)}</td>${diff(R[i])}</tr>`).join('')}</tbody></table></div>
+<details><summary>${t.why}</summary><p>${t.whyD}</p></details>
+<h3>${t.draw}</h3><div class="setup"><p>${t.drawD}</p><p class="soft">${t.legal}</p></div>
+<p>${t.fp}:<br><span class="print" id="fp">${fp.match(/.{8}/g).join(' ')}</span></p>
+<form class="acts" id="drawform"><label for="seed"><b>${t.seed}</b></label><input type="text" id="seed" maxlength="200" autocomplete="off" placeholder="${t.seedP}" value="${esc(S.seed)}"><button type="button" class="btn" id="rand">${t.rand}</button><button class="btn main" id="go">${t.go}</button></form>
+<p class="soft" id="own" ${S.own ? '' : 'hidden'}>${t.randD}</p><p class="err" id="seederr" role="alert" ${S.seedErr ? '' : 'hidden'}>${S.seedErr ? t.noSeed : ''}</p>
+<div id="drawn">${S.drawn ? drawn(t) : ''}</div>
+<div class="acts"><button class="btn" id="print">${t.print}</button></div></section>`;
+}
+function drawn(t) {
+  const d = S.drawn, by = new Map(d.result.map(r => [r.name, r.offer]));
+  return `<h3 id="result" tabindex="-1">${t.res}</h3><p>${t.placed(d.result.filter(r => r.offer).length, d.result.length)}<br>${t.used}: <b>${esc(d.seed)}</b></p>
+<div class="scroll" tabindex="0"><table id="seats"><thead><tr><th class="txt">${t.th[0]}</th><th class="txt">${t.got}</th></tr></thead><tbody>${S.res.x.people.map(p => `<tr><th>${esc(p.name)}</th>${by.get(p.name) ? `<td class="txt">${esc(by.get(p.name))}</td>` : `<td class="txt none">${t.none}</td>`}</tr>`).join('')}</tbody></table></div>
+<div class="acts"><button class="btn" id="copy">${t.copy}</button><span role="status"></span></div>`;
+}
+function render() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang; document.title = 'LosSchief: ' + t.tag;
+  app.innerHTML = `<header><b>LosSchief</b><div class="langs">${['de', 'en'].map(l => `<button data-lang="${l}" aria-pressed="${l === S.lang}">${l.toUpperCase()}</button>`).join('')}</div></header>
+<h1>${t.tag}</h1><p class="lead">${t.lead}</p><p class="soft">${t.off}</p>
+<section class="form"><div class="two"><div><label for="offers"><b>${t.offers}</b></label><p class="soft" id="h1">${t.offersD}</p><textarea id="offers" rows="9" spellcheck="false" wrap="off" aria-describedby="h1">${esc(S.offers)}</textarea></div>
+<div><label for="people"><b>${t.people}</b></label><p class="soft" id="h2">${t.peopleD}</p><textarea id="people" rows="9" spellcheck="false" wrap="off" aria-describedby="h2">${esc(S.people)}</textarea></div></div>
+<div class="err" role="alert" ${S.errs.length ? '' : 'hidden'}>${errors(t)}</div>
+<fieldset><legend>${t.how}</legend>${METHODS.map(m => `<label class="opt"><input type="radio" name="m" value="${m}" ${m === S.method ? 'checked' : ''}><span><b>${t.m[m][0]}</b><span>${t.m[m][1]}</span></span></label>`).join('')}</fieldset><p class="soft">${t.one}</p>
+<div class="acts"><button class="btn main" id="check">${t.check}</button><button class="btn" id="sample">${t.sample}</button><button class="btn plain" id="clear">${t.clear}</button></div></section>${S.res ? result(t) : ''}`;
+}
+app.addEventListener('input', e => {
+  const x = e.target; if (x.id === 'seed') { S.seed = x.value; S.own = false; $('#own').hidden = true; S.drawn = null; $('#drawn').innerHTML = ''; return; }
+  if (x.id === 'offers') S.offers = x.value; if (x.id === 'people') S.people = x.value; if (x.name === 'm') S.method = x.value; drop();
+});
+app.addEventListener('submit', e => {
+  e.preventDefault(); const t = T[S.lang]; S.seedErr = cleanSeed(S.seed) ? '' : 'x'; const p = $('#seederr'); p.hidden = !S.seedErr; p.textContent = S.seedErr ? t.noSeed : '';
+  if (S.seedErr) return $('#seed').focus(); S.drawn = draw(S.res.x, S.seed); $('#drawn').innerHTML = drawn(t); $('#result').focus();
+});
+app.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const t = T[S.lang];
+  if (b.dataset.lang) { S.lang = b.dataset.lang; render(); $(`[data-lang=${S.lang}]`).focus(); }
+  else if (b.id === 'check') run();
+  else if (b.id === 'sample') { [S.offers, S.people] = SAMPLE[S.lang]; S.method = 'offers'; S.seed = ''; S.own = false; $('#offers').value = S.offers; run(); }
+  else if (b.id === 'clear') { Object.assign(S, { offers: '', people: '', errs: [], res: null, drawn: null, seed: '', own: false, seedErr: '' }); render(); $('#offers').focus(); }
+  else if (b.id === 'rand') { S.seed = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => String(n % 100000000).padStart(8, '0')).join(' '); S.own = true; S.drawn = null; $('#drawn').innerHTML = ''; $('#seed').value = S.seed; $('#own').hidden = false; $('#seederr').hidden = true; }
+  else if (b.id === 'print') print();
+  else if (b.id === 'copy') { const by = new Map(S.drawn.result.map(r => [r.name, r.offer])), safe = s => /^[=+\-@]/.test(s) ? "'" + s : s; let m; try { await navigator.clipboard.writeText([[t.th[0], t.got], ...S.res.x.people.map(p => [p.name, by.get(p.name) ?? t.none])].map(r => r.map(safe).join('\t')).join('\n')); m = t.copied; } catch { m = t.copyNo; } b.nextElementSibling.textContent = m; }
+});
+render();
+</script></body></html>

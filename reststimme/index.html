@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-fVRLfeDbxrmB14/LqgsFZ2Kk9Er09TjzATs1/X9XDLY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>RestStimme</title>
+<style>:root{--ink:#1c1b2e;--soft:#56546b;--line:#cfcddc;--bg:#fbfaff;--main:#3b2f8f;--red:#b3202c;--redbg:#fde7e8;--yel:#fff0b8;--green:#17613b}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,"Segoe UI",Arial,sans-serif}
+[hidden]{display:none!important}
+#app{max-width:52rem;margin:0 auto;padding:1rem 1rem 4rem}
+header{display:flex;justify-content:space-between;align-items:center}
+.langs button{min-width:44px;min-height:44px;border:0;background:none;font:inherit;color:var(--soft);cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--main)}
+h1{font-size:clamp(1.7rem,5.5vw,2.6rem);line-height:1.15;letter-spacing:-.01em;margin:1.8rem 0 .8rem;max-width:20ch;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.3;margin:0 0 .8rem}
+h3{font-size:1.1rem;margin:2rem 0 .5rem}
+p{margin:0 0 .8rem;max-width:66ch}
+.soft{color:var(--soft);font-size:.93rem}
+.form{margin:2rem 0 0}
+textarea{display:block;width:100%;font:.93rem/1.6 ui-monospace,Consolas,monospace;padding:.8rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink);tab-size:14;resize:vertical}
+.line{display:flex;flex-wrap:wrap;gap:.4rem 2rem;margin:.8rem 0}
+.line label{display:flex;align-items:center;gap:.5rem;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--main);flex:none}
+select{font:inherit;min-height:44px;padding:0 .5rem;border:2px solid #8a879e;border-radius:6px;background:#fff;color:var(--ink)}
+summary{min-height:44px;display:list-item;padding:.6rem 0;cursor:pointer;font-weight:600;color:var(--main)}
+.acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1rem 0}
+.btn{min-height:48px;padding:.4rem 1.1rem;font:inherit;font-weight:600;border:2px solid var(--main);border-radius:6px;background:#fff;color:var(--main);cursor:pointer}
+.btn.main{background:var(--main);color:#fff;padding-inline:2rem}
+.btn.plain{border-color:transparent;background:none}
+:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+.err{color:var(--red);font-weight:600;margin:.6rem 0}
+.res{border-top:3px solid var(--ink);margin-top:2.5rem;padding-top:1.5rem}
+.verdict{padding:.9rem 1rem;border-radius:6px;outline-offset:3px}
+.verdict.high{background:var(--red);color:#fff}
+.verdict.warn{background:var(--yel)}
+.verdict.good{background:var(--green);color:#fff}
+.scroll{overflow-x:auto;margin:0 0 .6rem;background:#fff;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .8rem;text-align:right;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+th:first-child{text-align:left}
+thead th{color:var(--soft);font-size:.9rem}
+.sum>*{border-top:2px solid var(--ink);font-weight:700}
+td.high{background:var(--red);color:#fff;font-weight:700}
+td.warn{background:var(--yel);font-weight:700}
+td.new{background:#e5e1fb;font-weight:700;white-space:nowrap}
+.list{list-style:none;padding:0;margin:1rem 0}
+.list li{padding:.6rem 0 .6rem 1.6rem;border-bottom:1px solid var(--line);position:relative;overflow-wrap:anywhere}
+.list li::before{content:"";position:absolute;left:0;top:1rem;width:.8rem;height:.8rem;background:#d9a400}
+.list li.high::before{background:var(--red);border-radius:50%}
+.how{display:block;color:var(--soft);font-variant-numeric:tabular-nums}
+.notes{padding-left:1.2rem;color:var(--soft)}
+@media print{
+@page{margin:15mm}
+body{background:#fff}
+.form,.acts,.langs,h1,.lead,#app>.soft{display:none}
+.res{border:0;margin:0}
+.scroll{overflow:visible}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.list li,tr{break-inside:avoid}
+}
+</style></head>
+<body><div id="app"></div><script type="module">
+// RestStimme core. Which hidden numbers of a published two-way table can a reader work out?
+// Exact: a two-way table with sums is a network, so the smallest and largest possible whole
+// number of every field follow from maximum flows, and every whole number in between is possible.
+const INF = 1e9;
+const TOTAL = /^(gesamtergebnis|gesamtanzahl|zeilensumme|spaltensumme|zeilengesamt|spaltengesamt|teilsumme|summen|insg\.?|ges\.?|row total|column total|total responses|total respondents|antworten|personen|gesamt|gesamtzahl|gesamtsumme|insgesamt|summe|total|totals|sum|all|alle|n|anzahl|teilnehmer|teilnehmende|befragte|antworten gesamt|respondents|grand total|Σ)$/i;
+const DASH = /^[-–—]$/; // Excel also prints zero as a dash
+const HIDDEN = /^(\*+|x+|\.{1,3}|…|-+|–|—|k\.? ?a\.?|n\/a|\?+|geheim|hidden)$/i;
+
+// ---------- reading ----------
+function parseCell(raw) {
+  const s = String(raw ?? '').replace(/[\u00a0\u202f]/g, ' ').replace(/\u00ad/g, '-').trim();
+  if (s === '') return { kind: 'hidden', blank: true, lo: 0, hi: INF, text: '' };
+  if (DASH.test(s)) return { kind: 'hidden', blank: true, lo: 0, hi: INF, text: s };
+  if (HIDDEN.test(s)) return { kind: 'hidden', lo: 0, hi: INF, text: s };
+  let m = s.match(/^(<|<=|≤|unter|under|weniger als|less than)\s*(\d+)$/i);
+  if (m) return { kind: 'hidden', lo: 0, hi: +m[2] - (/^(<=|≤)$/.test(m[1]) ? 0 : 1), text: s };
+  m = s.match(/^(\d{1,3})(?:[.,](\d+))?\s*%$/);
+  if (m) return { kind: 'percent', p: +(m[1] + '.' + (m[2] || '0')), d: (m[2] || '').length, text: s };
+  if (/^\d+$/.test(s) || /^\d{1,3}([., ']\d{3})+$/.test(s)) { const v = +s.replace(/\D/g, ''); return v < INF / 1000 ? { kind: 'count', lo: v, hi: v, text: s } : { kind: 'other', text: s }; }
+  return { kind: 'other', text: s };
+}
+function splitLine(line, sep) {
+  if (sep === '  ') return line.trim().split(/\s{2,}/);
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+    else if (c === sep && !q) { out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur); return out.map(x => x.trim());
+}
+// Returns { rows:[label], cols:[label], cells[r][c], rowTotal[r]|null, colTotal[c]|null, grand|null, notes[], error }
+function parseTable(text, { swap = false } = {}) {
+  const lines = String(text).replace(/\r/g, '').split('\n').filter(l => l.replace(/[\t;,\s]/g, '') !== '');
+  if (lines.length < 2) return { error: 'short' };
+  const sep = ['\t', ';', ',', '  '].find(s => lines.every(l => splitLine(l, s).length > 1)) ?? ['\t', ';', '  ', ','].find(s => splitLine(lines[0], s).length > 1);
+  if (!sep) return { error: 'columns' };
+  let g = lines.map(l => splitLine(l, sep)); const w = Math.max(...g.map(r => r.length));
+  if (g[0].length === w - 1) g[0].unshift('');
+  // empty columns at the right edge come from spreadsheets, they are not hidden numbers
+  g = g.map(r => [...r, ...Array(w - r.length).fill('')]);
+  let width = w; while (width > 1 && g.every(r => r[width - 1] === '')) width--;
+  g = g.map(r => r.slice(0, width));
+  if (swap) g = g[0].map((_, c) => g.map(r => r[c]));
+  const head = g[0], notes = [];
+  if (g.length < 2 || head.length < 2) return { error: 'columns' };
+  const nums = head.slice(1), scale = nums.every((h, i) => /^\d{1,2}$/.test(h) && (i === 0 ? +h <= 1 : +h === +nums[i - 1] + 1)); // 1 2 3 4 5 is a rating scale
+  if (!scale && nums.every(h => /^[\d.,%\s]+$/.test(h) && h !== '')) return { error: 'head' };
+  const isTotal = s => TOTAL.test(s.replace(/[:*()]/g, '').trim());
+  let ct = -1, rt = -1; const cols = [], rows = [];
+  for (let c = 1; c < head.length; c++) {
+    const vals = g.slice(1).map(r => parseCell(r[c]));
+    if (vals.some(v => v.kind === 'other') || (vals.every(v => v.kind === 'hidden') && head[c] === '')) { notes.push({ t: 'skipCol', name: head[c] || `${c + 1}` }); continue; }
+    if (isTotal(head[c])) { if (ct < 0) ct = c; else notes.push({ t: 'skipCol', name: head[c] }); } else cols.push(c);
+  }
+  for (let r = 1; r < g.length; r++) { if (isTotal(g[r][0])) { if (rt < 0) rt = r; else notes.push({ t: 'skipRow', name: g[r][0] }); } else rows.push(r); }
+  if (!rows.length || !cols.length) return { error: 'columns' };
+  // an unknown name such as "Belegschaft": the last column or row is a total when it adds up wherever it can be checked
+  const cell = (r, c) => parseCell(g[r][c]), adds = (outer, inner, get) => {
+    if (inner.length < 3) return false; const last = inner.at(-1), rest = inner.slice(0, -1); let hit = 0;
+    for (const o of outer) { const v = get(o, last), xs = rest.map(x => get(o, x)); if (v.kind !== 'count') return false; const s = xs.reduce((a, x) => a + (x.kind === 'count' ? x.lo : 0), 0); if (s > v.lo) return false; if (xs.every(x => x.kind === 'count')) { if (s !== v.lo) return false; if (s) hit++; } }
+    return hit >= Math.min(2, outer.length);
+  };
+  if (ct < 0 && adds(rows, cols, cell)) { ct = cols.pop(); notes.push({ t: 'guessCol', name: head[ct] }); }
+  if (rt < 0 && adds(ct < 0 ? cols : [...cols, ct], rows, (c, r) => cell(r, c))) { rt = rows.pop(); notes.push({ t: 'guessRow', name: g[rt][0] }); }
+  if (ct < 0 && rows.some(r => cols.some(c => cell(r, c).kind === 'hidden'))) notes.push({ t: 'noTotal' });
+  const at = (r, c) => parseCell(g[r][c]);
+  return { rows: rows.map(r => g[r][0] || `#${r}`), cols: cols.map(c => head[c] || `#${c}`), cells: rows.map(r => cols.map(c => at(r, c))),
+    rowTotal: ct < 0 ? null : rows.map(r => at(r, ct)), colTotal: rt < 0 ? null : cols.map(c => at(rt, c)), grand: ct < 0 || rt < 0 ? null : at(rt, ct),
+    totalName: ct < 0 ? null : head[ct], totalRowName: rt < 0 ? null : g[rt][0], corner: head[0], notes };
+}
+
+// ---------- percentages to counts ----------
+function countsFor(cell, n) { // whole counts c with c/n rounding to the printed percentage
+  const half = 0.5 * 10 ** -cell.d + 1e-9;
+  return { lo: Math.max(0, Math.ceil((cell.p - half) * n / 100 - 1e-9)), hi: Math.min(n, Math.floor((cell.p + half) * n / 100 + 1e-9)) };
+}
+function resolve(t) {
+  const notes = [], fix = (c, n) => {
+    if (!c || c.kind !== 'percent') return c;
+    if (!n || n.kind !== 'count') { notes.push({ t: 'percentNoBase' }); return { ...c, lo: 0, hi: INF, open: true }; }
+    const r = countsFor(c, n.lo); if (r.lo > r.hi) return { ...c, lo: 0, hi: INF, open: true, impossible: true };
+    return { ...c, ...r };
+  };
+  const grand = t.grand && t.grand.kind === 'percent' ? null : t.grand;
+  const pctTotal = c => c && c.kind === 'percent'; // a "100 %" column is no base
+  const mixed = t.rowTotal && !t.rowTotal.every(pctTotal) ? t.rowTotal.filter(pctTotal).length : 0;
+  const rowTotal = t.rowTotal && (t.rowTotal.every(pctTotal) ? null : t.rowTotal.map(c => pctTotal(c) ? { ...c, lo: 0, hi: INF, open: true } : c));
+  const base = rowTotal, cells = t.cells.map((r, i) => r.map(c => fix(c, base?.[i])));
+  const colTotal = t.colTotal && t.colTotal.map(c => fix(c, grand));
+  return { ...t, cells, rowTotal, colTotal, grand, extra: notes.length + mixed ? [{ t: 'percentNoBase', n: notes.length + mixed }] : [] };
+}
+
+// ---------- network ----------
+class Net {
+  constructor(n) { this.adj = Array.from({ length: n }, () => []); this.to = []; this.cap = []; }
+  add(u, v, c) { const e = this.to.length; this.to.push(v, u); this.cap.push(c, 0); this.adj[u].push(e); this.adj[v].push(e + 1); return e; }
+  flow(s, t, limit = INF, skip = -1) {
+    let total = 0;
+    while (total < limit) {
+      const prev = new Map([[s, -1]]), q = [s];
+      for (let h = 0; h < q.length && !prev.has(t); h++) for (const e of this.adj[q[h]]) if ((e >> 1) !== skip && this.cap[e] > 0 && !prev.has(this.to[e])) { prev.set(this.to[e], e); q.push(this.to[e]); }
+      if (!prev.has(t)) break;
+      let f = limit - total; for (let v = t; v !== s;) { const e = prev.get(v); f = Math.min(f, this.cap[e]); v = this.to[e ^ 1]; }
+      for (let v = t; v !== s;) { const e = prev.get(v); this.cap[e] -= f; this.cap[e ^ 1] += f; v = this.to[e ^ 1]; }
+      total += f;
+    }
+    return total;
+  }
+}
+// Smallest and largest possible value for every field. null when no table fits the printed numbers.
+function ranges(t0) {
+  const t = resolve(t0), R = t.rows.length, C = t.cols.length, S = 0, T = 1, row = i => 2 + i, col = j => 2 + R + j, A = 2 + R + C, B = A + 1;
+  const net = new Net(B + 1), free = { lo: 0, hi: INF }, edges = []; let need = 0;
+  const put = (u, v, c, ref) => { const lo = c.lo, hi = Math.min(c.hi, INF); const id = net.add(u, v, hi - lo); edges.push({ ref, id, u, v, lo }); if (lo) { net.add(A, v, lo); net.add(u, B, lo); need += lo; } };
+  for (let i = 0; i < R; i++) { put(S, row(i), t.rowTotal?.[i] ?? free, ['r', i]); for (let j = 0; j < C; j++) put(row(i), col(j), t.cells[i][j], ['c', i, j]); }
+  for (let j = 0; j < C; j++) put(col(j), T, t.colTotal?.[j] ?? free, ['k', j]);
+  put(T, S, t.grand ?? free, ['g']);
+  if (net.flow(A, B, INF * 4) < need) return null;
+  const out = { t, cells: t.cells.map(r => r.map(() => null)), rowTotal: [], colTotal: [], grand: null };
+  for (const e of edges) {
+    const now = e.lo + net.cap[e.id ^ 1], keep = net.cap.slice(), k = e.id >> 1;
+    const up = net.flow(e.v, e.u, net.cap[e.id], k); net.cap = keep.slice();
+    const down = net.flow(e.u, e.v, net.cap[e.id ^ 1], k); net.cap = keep;
+    const v = { lo: now - down, hi: now + up >= INF / 2 ? Infinity : now + up };
+    if (e.ref[0] === 'c') out.cells[e.ref[1]][e.ref[2]] = v; else if (e.ref[0] === 'r') out.rowTotal[e.ref[1]] = v; else if (e.ref[0] === 'k') out.colTotal[e.ref[1]] = v; else out.grand = v;
+  }
+  return out;
+}
+
+// ---------- findings ----------
+// level: 'high' = an answer can be worked out, 'warn' = nearly, or a small group
+function audit(t, k = 5) {
+  const notes = [...t.notes], r = ranges(t), f = [];
+  if (!r) return { ok: false, impossible: true, findings: [], notes };
+  notes.push(...r.t.extra);
+  let blanks = 0;
+  const hiddenCheck = (c, v, place) => {
+    if (!c || c.kind !== 'hidden') return; if (c.blank) blanks++;
+    if (v.lo === v.hi) f.push({ type: 'exact', level: 'high', ...place, lo: v.lo, hi: v.hi }); else if (v.hi - v.lo === 1) f.push({ type: 'near', level: 'warn', ...place, lo: v.lo, hi: v.hi });
+  };
+  t.rows.forEach((name, i) => {
+    const n = r.rowTotal[i], fixed = n.lo === n.hi ? n.lo : null, anyShown = t.cells[i].some(c => c.kind !== 'hidden');
+    const same = fixed > 0 ? r.cells[i].findIndex(v => v.lo === fixed) : -1;
+    if (same >= 0) f.push({ type: 'same', level: 'high', row: i, col: same, n: fixed });
+    else if (n.hi >= 1 && n.hi < k && anyShown) f.push({ type: 'group', level: 'warn', row: i, lo: n.lo, hi: n.hi });
+    t.cells[i].forEach((c, j) => {
+      const v = r.cells[i][j]; hiddenCheck(c, v, { row: i, col: j });
+      if (c.kind !== 'hidden' && v.lo >= 1 && v.hi < k && same < 0) f.push({ type: 'small', level: 'warn', row: i, col: j, lo: v.lo, hi: v.hi });
+    });
+    if (t.rowTotal) hiddenCheck(t.rowTotal[i], n, { row: i, total: true });
+  });
+  if (t.colTotal) t.colTotal.forEach((c, j) => hiddenCheck(c, r.colTotal[j], { col: j, total: true }));
+  if (t.grand) hiddenCheck(t.grand, r.grand, { total: true });
+  if (blanks) notes.push({ t: 'blank', n: blanks });
+  const order = ['exact', 'same', 'near', 'group', 'small'];
+  f.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
+  return { ok: !f.length, findings: f, notes, ranges: r };
+}
+
+// ---------- two publications of the same survey ----------
+function compare(a, b, k = 5) {
+  const f = [], norm = s => s.trim().toLowerCase(), ra = ranges(a), rb = ranges(b); if (!ra || !rb) return { impossible: true, findings: f };
+  let shared = 0;
+  a.rows.forEach((name, i) => {
+    const i2 = b.rows.findIndex(x => norm(x) === norm(name)); if (i2 < 0) return;
+    const pairs = a.cols.map((c, j) => [j, b.cols.findIndex(x => norm(x) === norm(c))]).filter(p => p[1] >= 0); if (!pairs.length) return; shared++;
+    const one = v => v.lo === v.hi ? v.lo : null, nA = one(ra.rowTotal[i]), nB = one(rb.rowTotal[i2]);
+    for (const [j, j2] of pairs) { const x = a.cells[i][j], y = b.cells[i2][j2]; if ((x.kind === 'hidden') !== (y.kind === 'hidden') && nA !== null && nA === nB) f.push({ type: 'shown', level: 'high', row: i, col: j, where: x.kind === 'hidden' ? 2 : 1, ...(x.kind === 'hidden' ? rb.cells[i2][j2] : ra.cells[i][j]) }); }
+    if (nA === null || nB === null || nA === nB || Math.abs(nA - nB) >= k || pairs.length !== a.cols.length || pairs.length !== b.cols.length) return;
+    const s = Math.sign(nA - nB), diff = pairs.map(([j, j2]) => { const x = one(ra.cells[i][j]), y = one(rb.cells[i2][j2]); return x === null || y === null ? null : (x - y) * s; });
+    if (diff.every(d => d !== null && d >= 0)) f.push({ type: 'diff', level: 'warn', row: i, n: Math.abs(nA - nB), answers: diff.map((d, j) => [a.cols[j], d]).filter(d => d[1]) });
+  });
+  // same people in both tables: what each table leaves open can be combined
+  const one = v => v.lo === v.hi ? v.lo : null, col = a.cols.map(c => b.cols.findIndex(x => norm(x) === norm(c)));
+  if (a.cols.length === b.cols.length && !col.includes(-1)) {
+    const pair = a.rows.map((n, i) => [i, b.rows.findIndex(x => norm(x) === norm(n))]).filter(([i, i2]) => i2 >= 0 && one(ra.rowTotal[i]) !== null && one(ra.rowTotal[i]) === one(rb.rowTotal[i2]));
+    if (pair.length) {
+      const meet = (x, y, hidden) => ({ kind: hidden ? 'hidden' : 'both', lo: Math.max(x.lo, y.lo), hi: Math.min(x.hi, y.hi, INF), text: '' }), all = pair.length === a.rows.length && pair.length === b.rows.length;
+      const m = { rows: pair.map(p => a.rows[p[0]]), cols: a.cols, notes: [], cells: pair.map(([i, i2]) => a.cols.map((_, j) => meet(ra.cells[i][j], rb.cells[i2][col[j]], a.cells[i][j].kind === 'hidden' && b.cells[i2][col[j]].kind === 'hidden'))),
+        rowTotal: pair.map(([i]) => { const n = one(ra.rowTotal[i]); return { kind: 'count', lo: n, hi: n, text: '' }; }), colTotal: all ? a.cols.map((_, j) => meet(ra.colTotal[j], rb.colTotal[col[j]], false)) : null, grand: null };
+      const j = m.cells.flat().some(c => c.lo > c.hi) || m.colTotal?.some(c => c.lo > c.hi) ? { impossible: true } : audit(m, k);
+      if (j.impossible) f.push({ type: 'clash', level: 'warn' });
+      else for (const x of j.findings) if (['exact', 'near', 'same'].includes(x.type)) {
+        const [i, i2] = pair[x.row], p = ra.cells[i][x.col], q = rb.cells[i2][col[x.col]], w = v => v.hi - v.lo;
+        if (x.type === 'same' ? p.lo !== x.n && q.lo !== x.n : w(p) > x.hi - x.lo && w(q) > x.hi - x.lo) f.push({ ...x, row: i, joint: true });
+      }
+    }
+  }
+  return { findings: f, shared };
+}
+
+// ---------- repair: hide more fields until nothing can be worked out ----------
+function repair(t0, k = 5) {
+  const r0 = ranges(t0); if (!r0) return null;
+  const t = { ...t0, cells: t0.cells.map(r => r.map(c => ({ ...c }))) }, star = { kind: 'hidden', lo: 0, hi: INF, text: '*' };
+  const hide = (i, j) => { t.cells[i][j] = { ...star }; }, bad = () => audit(t, k).findings;
+  // "<5" and blanks become "*": the reader must not learn more about some hidden fields than about others
+  t.cells.forEach((r, i) => r.forEach((c, j) => { if (c.kind === 'hidden') hide(i, j); }));
+  for (const f of bad()) { if (f.type === 'same' || f.type === 'group') t.cols.forEach((_, j) => hide(f.row, j)); if (f.type === 'small') hide(f.row, f.col); }
+  const val = (i, j) => t.cells[i][j].kind === 'hidden' ? 0 : r0.cells[i][j].hi === Infinity ? 1e6 : r0.cells[i][j].hi;
+  for (let round = 0; round < 200; round++) {
+    const open = bad(); if (!open.length) return done();
+    const target = open.find(f => f.row !== undefined && f.col !== undefined && !f.total) ?? open.find(f => f.type === 'group' || f.type === 'same'); if (!target) return null;
+    if (target.type === 'same' || target.type === 'group') { const before = t.cells[target.row].filter(c => c.kind === 'hidden').length; t.cols.forEach((_, j) => hide(target.row, j)); if (before < t.cols.length) continue; }
+    if (target.type === 'small') { hide(target.row, target.col); continue; }
+    const { row: i, col: j } = target, options = [];
+    const add = todo => { const x = todo.filter(([a, b]) => t.cells[a][b].kind !== 'hidden'); if (x.length) options.push({ todo: x, cost: x.reduce((s, [a, b]) => s + 3 + val(a, b), 0) }); };
+    for (let j2 = 0; j2 < t.cols.length; j2++) if (j2 !== j) add([[i, j2]]);
+    for (let i2 = 0; i2 < t.rows.length; i2++) if (i2 !== i) add([[i2, j]]);
+    for (let i2 = 0; i2 < t.rows.length; i2++) if (i2 !== i) for (let j2 = 0; j2 < t.cols.length; j2++) if (j2 !== j) add([[i, j2], [i2, j], [i2, j2]]);
+    options.sort((a, b) => a.cost - b.cost);
+    let chosen = null;
+    for (const o of options.slice(0, 150)) {
+      const keep = o.todo.map(([a, b]) => t.cells[a][b]); o.todo.forEach(([a, b]) => hide(a, b));
+      const still = audit(t, k).findings.some(f => ['exact', 'near', 'same'].includes(f.type) && [[i, j], ...o.todo].some(([a, b]) => f.row === a && f.col === b));
+      if (!still) { chosen = o; break; } o.todo.forEach(([a, b], n) => { t.cells[a][b] = keep[n]; });
+    }
+    if (!chosen) return null;
+  }
+  return null;
+  function done() { const added = []; t.cells.forEach((r, i) => r.forEach((c, j) => { if (c.kind === 'hidden' && t0.cells[i][j].kind !== 'hidden') added.push([i, j]); })); return { table: t, added, shown: t.cells.flat().filter(c => c.kind !== 'hidden').length }; }
+}
+function toText(t) {
+  const head = [t.corner || '', ...t.cols, ...(t.rowTotal ? [t.totalName] : [])], show = c => c.text;
+  const out = [head, ...t.rows.map((n, i) => [n, ...t.cells[i].map(show), ...(t.rowTotal ? [show(t.rowTotal[i])] : [])])];
+  if (t.colTotal) out.push([t.totalRowName, ...t.colTotal.map(show), ...(t.rowTotal ? [t.grand ? show(t.grand) : ''] : [])]);
+  return out.map(r => r.join('\t')).join('\n');
+}
+
+
+const T = {
+de: { tag: 'Verrät Ihre anonyme Umfrage, wer was gesagt hat?', lead: 'Kleine Gruppen werden in Ergebnissen oft durch * ersetzt. Aus den Summen lässt sich die versteckte Zahl manchmal trotzdem ausrechnen. RestStimme prüft das, bevor Sie die Tabelle verteilen.', off: 'Die Tabelle bleibt auf diesem Gerät. Es wird nichts gesendet oder gespeichert.',
+ paste: 'Ergebnistabelle', pasteD: 'Aus Excel kopieren und einfügen: eine Gruppe pro Zeile, eine Antwort pro Spalte, mit den Summen, die auch veröffentlicht werden. Versteckte Felder als * oder <5.', swap: 'Die Gruppen stehen in den Spalten', k: 'Kleine Gruppe: weniger Personen als', second: 'Zweite Tabelle derselben Umfrage vergleichen', secondD: 'Zum Beispiel eine frühere Fassung oder eine Auswertung ohne Führungskräfte. Gleiche Gruppen und Antworten brauchen gleiche Namen.', sample: 'Beispiel mit erfundenen Zahlen', check: 'Prüfen', clear: 'Leeren',
+ err: { short: 'Bitte eine Tabelle mit Kopfzeile und mindestens einer Gruppe einfügen.', columns: 'Es sind keine Spalten erkennbar. Bitte direkt aus Excel kopieren.', head: 'Die erste Zeile enthält nur Zahlen. Bitte die Kopfzeile mit den Antworten mitkopieren.' },
+ first: 'Erste Tabelle: ', sec: 'Zweite Tabelle: ',
+ bad: n => n === 1 ? 'Nicht verteilen: 1 Stelle verrät Antworten' : `Nicht verteilen: ${n} Stellen verraten Antworten`, warn: n => n === 1 ? 'Vorsicht: 1 Stelle ist heikel' : `Vorsicht: ${n} Stellen sind heikel`, good: 'In dieser Tabelle lässt sich kein verstecktes Feld ausrechnen', part: 'Nur teilweise geprüft', imp: 'Diese Zahlen passen nicht zusammen', impD: 'Zeilen und Spalten ergeben nicht die angegebenen Summen. Häufige Gründe: Tippfehler, fehlende Antwortspalte oder Mehrfachnennungen. Eine Prüfung ist so nicht möglich.',
+ goodD: 'Geprüft wurde nur diese Tabelle. Kommentare, andere Auswertungen und Wissen von Kollegen können Antworten trotzdem verraten.',
+ f: { exact: (p, a) => `${p}: Das versteckte Feld ist genau ${a.lo}.`, near: (p, a) => `${p}: Das versteckte Feld ist ${a.lo} oder ${a.hi}.`, same: (g, c, n) => n === 1 ? `${g}: Die einzige Person hat „${c}“ geantwortet.` : `${g}: Alle ${n} Personen haben „${c}“ geantwortet.`, group: (g, n) => `${g}: Die Gruppe hat nur ${n} Personen, ihre Antworten sind sichtbar.`, small: (p, n) => `${p}: Nur ${n} ${n === '1' ? 'Person' : 'Personen'}. Kollegen könnten erraten, wer das ist.`,
+  shown: (p, w) => `${p}: Das Feld ist in der ${w === 1 ? 'zweiten' : 'ersten'} Tabelle versteckt, in der ${w === 1 ? 'ersten' : 'zweiten'} aber sichtbar.`, diff: (g, n, a) => `${g}: Die Tabellen unterscheiden sich um ${n} ${n === 1 ? 'Person' : 'Personen'}. Kamen nur Personen hinzu und blieben alle anderen Antworten gleich, haben diese so geantwortet: ${a}.`, joint: 'Aus beiden Tabellen zusammen: ', clash: 'Beide Tabellen nennen dieselben Gruppengrößen, widersprechen sich aber. Sie wurden nur einzeln geprüft.' },
+ how: { row: 'Rechenweg in der Zeile', col: 'Rechenweg in der Spalte', multi: 'Folgt aus mehreren Zeilen und Spalten zusammen.', pct: 'Folgt aus den Summen und den Prozentwerten.' }, total: 'Summe', noShared: 'Keine gemeinsame Gruppe gefunden. Bitte gleiche Namen verwenden.',
+ n: { skipCol: x => `Spalte „${x.name}“ wurde nicht geprüft, sie enthält keine Anzahlen.`, skipRow: x => `Zeile „${x.name}“ wurde als weitere Summe erkannt und nicht geprüft.`, percentNoBase: x => `${x.n === 1 ? 'Ein Prozentwert wurde' : x.n + ' Prozentwerte wurden'} nicht geprüft, weil die Personenzahl der Gruppe fehlt.`, blank: x => `${x.n === 1 ? 'Ein leeres Feld oder ein Strich wurde' : x.n + ' leere Felder oder Striche wurden'} als versteckt gewertet. Bedeutet das 0, bitte 0 eintragen und erneut prüfen.`, guessCol: x => `Die Spalte „${x.name}“ wurde als Summe behandelt, weil sie rechnerisch passt. Stimmt das, bitte „Gesamt“ nennen und erneut prüfen.`, guessRow: x => `Die Zeile „${x.name}“ wurde als Summe behandelt, weil sie rechnerisch passt. Stimmt das, bitte „Gesamt“ nennen und erneut prüfen.`, noTotal: () => 'Es wurde keine Summenspalte erkannt. Gibt es eine, bitte „Gesamt“ nennen und erneut prüfen.' },
+ fix: 'Vorschlag: weitere Felder verstecken', fixD: (a, s) => `${a} ${a === 1 ? 'zusätzliches Feld' : 'zusätzliche Felder'} mit *, ${s} Zahlen bleiben sichtbar. Der Vorschlag wurde mit derselben Rechnung erneut geprüft.`, fixNo: 'Die Suche hat keine sichere Lösung durch Verstecken gefunden. Fassen Sie kleine Gruppen oder Antworten zusammen, zum Beispiel „Zufrieden“ und „Eher zufrieden“, und prüfen Sie erneut.', fix2: 'Der Vorschlag gilt nur für die erste Tabelle. Verteilen Sie nicht beide Fassungen.', copy: 'Tabelle kopieren', copied: 'Kopiert', copyNo: 'Kopieren nicht erlaubt. Bitte die Tabelle markieren.', print: 'Bericht drucken', legend: 'Rot: verrät Antworten. Gelb: heikel. ▪: neu versteckt.' },
+en: { tag: 'Does your anonymous survey reveal who said what?', lead: 'Small groups are often replaced with * in survey results. The totals sometimes let a reader work out the hidden number anyway. RestStimme checks this before you share the table.', off: 'The table stays on this device. Nothing is sent or saved.',
+ paste: 'Results table', pasteD: 'Copy it from Excel and paste it here: one group per row, one answer per column, with every total you plan to publish. Mark hidden fields as * or <5.', swap: 'The groups are in the columns', k: 'Small group: fewer people than', second: 'Compare a second table from the same survey', secondD: 'For example an earlier version, or results without managers. Use the same names for the same groups and answers.', sample: 'Example with made-up numbers', check: 'Check', clear: 'Clear',
+ err: { short: 'Please paste a table with a header row and at least one group.', columns: 'No columns found. Please copy directly from Excel.', head: 'The first row contains only numbers. Please include the header row with the answers.' },
+ first: 'First table: ', sec: 'Second table: ',
+ bad: n => n === 1 ? 'Do not share: 1 place reveals answers' : `Do not share: ${n} places reveal answers`, warn: n => n === 1 ? 'Careful: 1 place is sensitive' : `Careful: ${n} places are sensitive`, good: 'No hidden field in this table can be worked out', part: 'Only partly checked', imp: 'These numbers do not add up', impD: 'Rows and columns do not give the stated totals. Common reasons: a typo, a missing answer column, or questions with several answers. The check is not possible.',
+ goodD: 'Only this table was checked. Comments, other reports and what colleagues know can still reveal answers.',
+ f: { exact: (p, a) => `${p}: the hidden field is exactly ${a.lo}.`, near: (p, a) => `${p}: the hidden field is ${a.lo} or ${a.hi}.`, same: (g, c, n) => n === 1 ? `${g}: the only person answered “${c}”.` : `${g}: all ${n} people answered “${c}”.`, group: (g, n) => `${g}: the group has only ${n} people and their answers are visible.`, small: (p, n) => `${p}: only ${n} ${n === '1' ? 'person' : 'people'}. Colleagues might guess who.`,
+  shown: (p, w) => `${p}: the field is hidden in the ${w === 1 ? 'second' : 'first'} table but visible in the ${w === 1 ? 'first' : 'second'}.`, diff: (g, n, a) => `${g}: the tables differ by ${n} ${n === 1 ? 'person' : 'people'}. If people were only added and all other answers stayed the same, they answered: ${a}.`, joint: 'From both tables together: ', clash: 'Both tables give the same group sizes but contradict each other. They were checked only separately.' },
+ how: { row: 'Working in the row', col: 'Working in the column', multi: 'Follows from several rows and columns together.', pct: 'Follows from the totals and percentages.' }, total: 'Total', noShared: 'No group in common. Please use the same names.',
+ n: { skipCol: x => `Column “${x.name}” was not checked because it does not contain counts.`, skipRow: x => `Row “${x.name}” looks like another total and was not checked.`, percentNoBase: x => `${x.n === 1 ? 'One percentage was' : x.n + ' percentages were'} not checked because the group size is missing.`, blank: x => `${x.n === 1 ? 'One empty field or dash was' : x.n + ' empty fields or dashes were'} treated as hidden. If that means 0, please enter 0 and check again.`, guessCol: x => `Column “${x.name}” was treated as the total because the numbers add up. If that is right, please name it “Total” and check again.`, guessRow: x => `Row “${x.name}” was treated as the total because the numbers add up. If that is right, please name it “Total” and check again.`, noTotal: () => 'No total column was recognised. If there is one, please name it “Total” and check again.' },
+ fix: 'Suggestion: hide more fields', fixD: (a, s) => `${a} more ${a === 1 ? 'field' : 'fields'} marked *, ${s} numbers stay visible. The suggestion was checked again with the same calculation.`, fixNo: 'The search found no safe solution by hiding fields. Combine small groups or answers, for example “Satisfied” and “Fairly satisfied”, then check again.', fix2: 'The suggestion covers only the first table. Do not share both versions.', copy: 'Copy table', copied: 'Copied', copyNo: 'Copying was refused. Please select the table.', print: 'Print report', legend: 'Red: reveals answers. Yellow: sensitive. ▪: newly hidden.' } };
+const SAMPLE = { de: 'Abteilung\tZufrieden\tTeils\tUnzufrieden\tGesamt\nVertrieb\t14\t6\t7\t27\nLager\t9\t11\t*\t23\nBuchhaltung\t*\t*\t0\t6\nTechnik\t12\t8\t5\t25\nGesamt\t39\t27\t15\t81', en: 'Department\tSatisfied\tMixed\tDissatisfied\tTotal\nSales\t14\t6\t7\t27\nWarehouse\t9\t11\t*\t23\nAccounts\t*\t*\t0\t6\nEngineering\t12\t8\t5\t25\nTotal\t39\t27\t15\t81' };
+const app = document.getElementById('app'), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), $ = s => app.querySelector(s);
+const S = { lang: (navigator.language || 'de').startsWith('de') ? 'de' : 'en', text: '', two: '', swap: false, k: 5, open: false, res: null, err: '', copied: '' };
+
+function run() {
+  const t = T[S.lang]; S.res = null; S.err = ''; S.copied = '';
+  const a = parseTable(S.text, { swap: S.swap }), b = S.open && S.two.trim() ? parseTable(S.two, { swap: S.swap }) : null;
+  if (a.error) S.err = (b ? t.first : '') + t.err[a.error]; else if (b?.error) S.err = t.sec + t.err[b.error];
+  if (!S.err) { const au = audit(a, S.k), cmp = b ? compare(a, b, S.k) : null, au2 = b ? audit(b, S.k) : null; S.res = { a, au, b, cmp, au2, fix: !au.impossible && au.findings.length ? repair(a, S.k) : null }; }
+  draw(); $(S.err ? '#text' : '#verdict')?.focus();
+}
+const place = (tb, f, t) => `${esc(f.row === undefined ? (tb.totalRowName ?? t.total) : tb.rows[f.row])}, ${esc(f.total && f.col === undefined ? (tb.totalName ?? t.total) : f.col === undefined ? '' : tb.cols[f.col])}`;
+const span = (a, b) => a === b ? String(a) : `${a}–${b}`;
+function how(tb, f, t) {
+  if (f.type !== 'exact' || f.total) return '';
+  const known = c => c.kind === 'count', sub = (tot, xs) => `${tot} ${xs.map(x => `− ${x}`).join(' ')} = ${f.lo}`;
+  const row = tb.cells[f.row].filter((_, j) => j !== f.col), col = tb.cells.map(r => r[f.col]).filter((_, i) => i !== f.row);
+  if (tb.rowTotal && known(tb.rowTotal[f.row]) && row.every(known)) return `${t.how.row}: ${sub(tb.rowTotal[f.row].lo, row.map(c => c.lo))}`;
+  if (tb.colTotal && known(tb.colTotal[f.col]) && col.every(known)) return `${t.how.col}: ${sub(tb.colTotal[f.col].lo, col.map(c => c.lo))}`;
+  return tb.cells.flat().some(c => c.kind === 'percent') ? t.how.pct : t.how.multi;
+}
+function sentence(tb, f, t) {
+  if (f.type === 'clash') return t.f.clash;
+  if (f.joint) return t.f.joint + sentence(tb, { ...f, joint: false }, t);
+  if (f.type === 'exact' || f.type === 'near') return t.f[f.type](place(tb, f, t), f);
+  if (f.type === 'same') return t.f.same(esc(tb.rows[f.row]), esc(tb.cols[f.col]), f.n);
+  if (f.type === 'group') return t.f.group(esc(tb.rows[f.row]), span(f.lo, f.hi));
+  if (f.type === 'small') return t.f.small(place(tb, f, t), span(f.lo, f.hi));
+  if (f.type === 'shown') return t.f.shown(place(tb, f, t), f.where);
+  return t.f.diff(esc(tb.rows[f.row]), f.n, f.answers.map(([c, n]) => `${n} × „${esc(c)}“`).join(', '));
+}
+function table(tb, findings, added = []) {
+  const mark = {}; for (const f of [...findings].reverse()) { const cs = f.type === 'group' ? tb.cols.map((_, j) => j) : [f.total ? 'T' : f.col]; for (const c of cs) mark[`${f.row ?? 'T'}/${c ?? 'T'}`] = f.level; }
+  for (const [i, j] of added) mark[`${i}/${j}`] = 'new';
+  const td = (c, i, j) => { const m = mark[`${i}/${j}`]; return `<td class="${m ?? ''}">${m === 'new' ? '▪ ' : ''}${esc(c.text || '·')}</td>`; };
+  return `<div class="scroll" tabindex="0"><table><thead><tr><th>${esc(tb.corner)}</th>${tb.cols.map(c => `<th>${esc(c)}</th>`).join('')}${tb.rowTotal ? `<th>${esc(tb.totalName)}</th>` : ''}</tr></thead><tbody>${tb.rows.map((n, i) => `<tr><th>${esc(n)}</th>${tb.cells[i].map((c, j) => td(c, i, j)).join('')}${tb.rowTotal ? td(tb.rowTotal[i], i, 'T') : ''}</tr>`).join('')}${tb.colTotal ? `<tr class="sum"><th>${esc(tb.totalRowName)}</th>${tb.colTotal.map((c, j) => td(c, 'T', j)).join('')}${tb.rowTotal ? td(tb.grand ?? { text: '' }, 'T', 'T') : ''}</tr>` : ''}</tbody></table></div>`;
+}
+function block(tb, au, t, title) {
+  if (au.impossible) return `<h3>${title}</h3><p>${t.impD}</p>${table(tb, [])}${notes(au, t)}`;
+  return `${title ? `<h3>${title}</h3>` : ''}${table(tb, au.findings)}${au.findings.length ? `<p class="soft">${t.legend}</p><ul class="list">${au.findings.map(f => { const h = how(tb, f, t); return `<li class="${f.level}">${sentence(tb, f, t)}${h ? `<span class="how">${esc(h)}</span>` : ''}</li>`; }).join('')}</ul>` : ''}${notes(au, t)}`;
+}
+const notes = (au, t) => au.notes.length ? `<ul class="notes">${au.notes.map(n => `<li>${esc(t.n[n.t](n))}</li>`).join('')}</ul>` : '';
+function result(t) {
+  const { a, au, b, cmp, au2, fix } = S.res, all = [...au.findings, ...(cmp?.findings ?? []), ...(au2?.findings ?? [])], high = all.filter(f => f.level === 'high').length, imp = au.impossible || au2?.impossible, part = [...au.notes, ...(au2?.notes ?? [])].length > 0 || (cmp && !cmp.impossible && !cmp.shared);
+  const [cls, head] = high ? ['high', t.bad(high)] : imp ? ['warn', t.imp] : all.length ? ['warn', t.warn(all.length)] : part ? ['warn', t.part] : ['good', t.good];
+  return `<section class="res"><h2 id="verdict" class="verdict ${cls}" tabindex="-1">${head}</h2>${!all.length && !imp ? `<p>${t.goodD}</p>` : ''}
+${cmp && !cmp.impossible ? (cmp.findings.length ? `<ul class="list">${cmp.findings.map(f => `<li class="${f.level}">${sentence(a, f, t)}</li>`).join('')}</ul>` : cmp.shared ? '' : `<p>${t.noShared}</p>`) : ''}
+${block(a, au, t, b ? t.first.replace(/: $/, '') : au.impossible ? t.imp : '')}${b ? block(b, au2, t, t.sec.replace(/: $/, '')) : ''}
+${au.findings.length ? `<h3>${t.fix}</h3>${fix ? `<p>${t.fixD(fix.added.length, fix.shown)}${b ? ' ' + t.fix2 : ''}</p>${table(fix.table, [], fix.added)}<div class="acts"><button class="btn" id="copy">${t.copy}</button><span role="status">${S.copied}</span></div>` : `<p>${t.fixNo}</p>`}` : ''}
+<div class="acts"><button class="btn" id="print">${t.print}</button></div></section>`;
+}
+function draw() {
+  const t = T[S.lang]; document.documentElement.lang = S.lang; document.title = 'RestStimme: ' + t.tag;
+  app.innerHTML = `<header><b>RestStimme</b><div class="langs">${['de', 'en'].map(l => `<button data-lang="${l}" aria-pressed="${l === S.lang}">${l.toUpperCase()}</button>`).join('')}</div></header>
+<h1>${t.tag}</h1><p class="lead">${t.lead}</p><p class="soft">${t.off}</p>
+<section class="form"><label for="text"><b>${t.paste}</b></label><p class="soft" id="hint">${t.pasteD}</p><textarea id="text" rows="8" spellcheck="false" wrap="off" aria-describedby="hint">${esc(S.text)}</textarea>
+<p class="err" role="alert" ${S.err ? '' : 'hidden'}>${esc(S.err)}</p>
+<div class="line"><label><input type="checkbox" id="swap" ${S.swap ? 'checked' : ''}> ${t.swap}</label><label>${t.k} <select id="k">${[3, 4, 5, 6, 7, 8, 10].map(n => `<option ${n === S.k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+<details ${S.open ? 'open' : ''}><summary>${t.second}</summary><p class="soft">${t.secondD}</p><textarea id="two" rows="6" spellcheck="false" wrap="off" aria-label="${t.second}">${esc(S.two)}</textarea></details>
+<div class="acts"><button class="btn main" id="check">${t.check}</button><button class="btn" id="sample">${t.sample}</button><button class="btn plain" id="clear">${t.clear}</button></div></section>${S.res ? result(t) : ''}`;
+}
+app.addEventListener('input', e => { const x = e.target; if (x.id === 'text') S.text = x.value; if (x.id === 'two') S.two = x.value; if (x.id === 'swap') S.swap = x.checked; if (x.id === 'k') S.k = +x.value; if (S.res) { S.res = null; $('.res')?.remove(); } });
+app.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') S.open = e.target.open; }, true);
+app.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const t = T[S.lang];
+  if (b.dataset.lang) { S.lang = b.dataset.lang; S.err = ''; S.copied = ''; draw(); $(`[data-lang=${S.lang}]`).focus(); }
+  else if (b.id === 'check') run();
+  else if (b.id === 'sample') { Object.assign(S, { text: SAMPLE[S.lang], two: '', open: false, swap: false, k: 5 }); run(); }
+  else if (b.id === 'clear') { Object.assign(S, { text: '', two: '', open: false, res: null, err: '' }); draw(); $('#text').focus(); }
+  else if (b.id === 'print') print();
+  else if (b.id === 'copy') { try { await navigator.clipboard.writeText(toText(S.res.fix.table)); S.copied = t.copied; } catch { S.copied = t.copyNo; } $('.res [role=status]').textContent = S.copied; }
+});
+draw();
+</script></body></html>
